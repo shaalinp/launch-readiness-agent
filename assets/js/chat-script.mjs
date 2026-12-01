@@ -15,6 +15,7 @@ import * as L from "./calc-lib.mjs";
 import { RULES } from "./fixture.mjs";
 
 const pretty = E.pretty;
+export { pretty };
 
 /** Short, plain names for the tasks the replay talks about: [as a row, inside a sentence]. */
 export const SHORT = {

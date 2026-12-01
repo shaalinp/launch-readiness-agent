@@ -245,6 +245,7 @@ tr.changed td{background:var(--vwash)}
 .hv-card table{font-size:13.5px}
 .hv-card td:last-child{text-align:right;white-space:nowrap;width:1%}
 .hv-verdict{margin:10px 14px 14px;border:var(--o);border-radius:10px;background:var(--t);color:#fff;padding:8px 12px;font-size:14px;font-weight:700}
+.hv-verdict.warn{background:var(--red)}
 .hv-draft{margin:-14px 0 0 38px;position:relative;box-shadow:6px 6px 0 var(--tfill)}
 .hv-draft p{margin:0;padding:12px 14px 8px;font-size:14px;color:var(--ink)}
 .hv-foot{padding:0 14px 12px;font-size:12.5px;color:var(--soft)}
