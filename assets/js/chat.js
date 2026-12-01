@@ -180,6 +180,9 @@ async function skip() {
   keepInView();
   const recap = log.querySelector(".recap");
   if (recap) recap.scrollIntoView({ block: "start" });
+  // The Skip button is gone now; put focus on the result so a keyboard user isn't stranded.
+  const focus = log.querySelector("[data-focus]");
+  if (focus) { focus.setAttribute("tabindex", "-1"); focus.focus({ preventScroll: true }); }
 }
 
 let skipLink;

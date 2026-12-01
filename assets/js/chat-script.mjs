@@ -65,8 +65,9 @@ function checkInCard(ci) {
     type: "checkin",
     asOf: ci.asOf,
     rows: ci.attention.map((r) => {
-      const why = plainReason(r.reasons[0] ?? "");
-      return { task: r.task, name: rowName(r.task, r.name), risk: r.risk, label: r.label, why: cap(why.text), fallback: why.fallback, raw: r.reasons[0] ?? "" };
+      // Every reason the calculator gave, each reworded; none is dropped.
+      const whys = r.reasons.map((x) => ({ raw: x, ...plainReason(x) }));
+      return { task: r.task, name: rowName(r.task, r.name), risk: r.risk, label: r.label, why: whys.map((w) => cap(w.text)).join(" · "), reasons: whys };
     }),
     green: ci.counts.green ?? 0,
     dates: ci.dates.filter((d) => d.anchor === "EA").map((d) => {
@@ -77,6 +78,14 @@ function checkInCard(ci) {
 }
 
 const stripIds = (s) => s.replace(/ \(T\d{2}\)/g, "");
+const listOf = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+/** The week 1 nudge, with its facts taken from the calculator's row for the slipping task. */
+function nudgeBody(root, waiting) {
+  const slip = daysBetween(root.due, root.forecast);
+  const waits = listOf(waiting.map((r) => refName(r.task)));
+  return `Hi Maya, ${refName(root.task)} is forecast for ${pretty(root.forecast)}, ${slip} days after its ${pretty(root.due)} due date. ${cap(waits)} ${waiting.length === 1 ? "is" : "are"} waiting on it. Could you pull it in, or tell me what would help?\n\nThanks, Dana`;
+}
 const move = (week, id) => E.WEEKS[week].moves.find((m) => m.id === id);
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 
@@ -132,7 +141,7 @@ export function conversation(choice = "A") {
       { type: "text", text: `One thing needs you this week: ${refName(root.task)} is running behind, and ${downstream} other task${downstream === 1 ? "" : "s"} wait${downstream === 1 ? "s" : ""} on it.` },
       { type: "checkin", ...checkInCard(w1) },
       { type: "text", text: "I drafted a nudge for Maya. Edit it if you like. I don't send anything." },
-      { type: "draft", kind: "Nudge", to: nudge.draft.to, body: stripIds(nudge.draft.body) },
+      { type: "draft", kind: "Nudge", to: nudge.draft.to, body: nudgeBody(root, w1.attention.filter((r) => r !== root)) },
     ],
     chips: ["I sent it to Maya"],
   });
@@ -179,17 +188,20 @@ export function conversation(choice = "A") {
     steps.push({ scene: "Week 3", you: "approve plan-v2", agent: [{ type: "text", text: "Done. Your tracker has the new dates. Send the change notice when you're ready." }], chips: [] });
   } else {
     const req = move(2, "scope");
+    // Everyone the waiver request names must say yes before the plan changes.
+    const approvers = [...req.draft.to.matchAll(/(\w+) \(/g)].map((m) => m[1]);
+    const approversText = listOf(approvers);
     steps.push({
       scene: "Week 3",
       you: "Go with B: run early access on recorded demos",
       agent: [
         { type: "replan", moved: 0, dropped: rowName("T11"), ea: ea(B).date, realistic: ea(B).realistic, red: after(B).red, amber: after(B).amber },
-        { type: "text", text: "Dropping a task needs your sponsor's OK, so I drafted the request for Priya. I can't approve it myself." },
+        { type: "text", text: `Dropping a task needs sign-off from ${approversText}, so I drafted the request. I can't approve it myself.` },
         { type: "draft", kind: "Waiver request", to: req.draft.to, body: stripIds(req.draft.body) },
       ],
-      chips: ["Priya said yes: approve plan-v2"],
+      chips: [`${approversText} said yes: approve plan-v2`],
     });
-    steps.push({ scene: "Week 3", you: "Priya said yes: approve plan-v2", agent: [{ type: "text", text: `Done. The live demo is out of the plan, and early access on ${pretty(ea(B).date)} still holds.` }], chips: [] });
+    steps.push({ scene: "Week 3", you: `${approversText} said yes: approve plan-v2`, agent: [{ type: "text", text: `Done. The live demo is out of the plan, and early access on ${pretty(ea(B).date)} still holds.` }], chips: [] });
   }
   const drafted = steps.flatMap((s) => s.agent).filter((b) => b.type === "draft").length;
   steps.push({
