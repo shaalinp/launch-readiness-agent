@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test it in your browser · Launch Readiness Agent</title>
+<meta name="description" content="Test the agent before you run your real launch. A two-minute practice launch on made-up data, scored by the agent's real rules.">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+ <a class="logo" href="index.html">Launch Readiness Agent</a>
+ <nav aria-label="Main">
+  <a class="hide-sm" href="try.html" aria-current="page">Test it</a>
+  <a href="setup.html">Get the agent</a>
+  <a class="hide-sm" href="index.html#updates">Newsletter</a>
+  <a class="gh" href="https://github.com/shaalinp/launch-readiness-agent">GitHub ↗</a>
+ </nav>
+</div></header>
+
+<main id="main">
+<div class="wrap page-head">
+ <div class="mono">Test it in your browser · 2 minutes · nothing to install</div>
+ <h1>Test the agent before you run your real launch.</h1>
+ <p class="sub">A practice launch: a sample product launch, fast-forwarded four weeks. Each week something slips, you decide what to do, and you see how the agent scores it and what it drafts. Everything here is made-up data.</p>
+</div>
+<div class="wrap practice-wrap">
+ <div id="practice-app">
+  <noscript>
+   <div class="callout"><b>The practice launch needs JavaScript.</b>
+    <p>You can run the same practice launch on your computer once the agent is set up: say “set up a practice launch”.</p>
+    <div class="actions"><a class="btn dark" href="setup.html">Get the agent →</a></div>
+   </div>
+  </noscript>
+ </div>
+</div>
+<section class="signup" id="updates" aria-labelledby="updates-h"><div class="wrap">
+ <div class="mono">Stay in the loop</div>
+ <h2 id="updates-h">Get Shaalin's newsletter.</h2>
+ <p class="sub">AI for go-to-market, and where new agents are announced. Tick the box if you'd also like Steve to follow up about your launch.</p>
+ <form class="form" id="signup" method="post" data-live="false" novalidate>
+  <fieldset class="form-body" disabled>
+  <div class="field">
+   <input id="signup-email" type="email" name="email_address" autocomplete="email" placeholder="you@company.com" aria-label="Email address" required>
+   <button class="btn primary" type="submit">Sign up</button>
+  </div>
+  <label class="opt"><input type="checkbox" name="tags[]" value="26700794" id="want-steve">I'd like Steve Bozic, a product launch expert, to follow up about my product launch</label>
+  </fieldset>
+  <p class="status" role="status" aria-live="polite">Sign-ups open soon.</p>
+  <p class="priv">We'll email you to confirm. Shaalin Parekh sees your sign-up. Steve Bozic sees it only if you tick the box above and confirm your email. Unsubscribe anytime. <a href="privacy.html">Privacy</a></p>
+ </form>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+ <span>Launch Readiness Agent v0.1.0 · Free and open source · It drafts; you send.</span>
+ <span><a href="https://github.com/shaalinp/launch-readiness-agent">GitHub</a> · <a href="https://github.com/shaalinp/launch-readiness-agent/issues/new/choose">Send feedback</a> · <a href="privacy.html">Privacy</a> · <a href="https://agentgtm.ai">agentgtm.ai</a></span>
+</div></footer>
+
+<script src="assets/js/signup.js" defer></script>
+<script type="module" src="assets/js/practice.js"></script>
+</body>
+</html>

@@ -3,16 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launch Readiness Agent</title>
-<style>
-  body{font-family:system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 1.5rem;line-height:1.5;color:#1a1a1a;background:#fbfaf7}
-  @media (prefers-color-scheme:dark){body{color:#eee;background:#141414}a{color:#9cc3ff}}
-  h1{font-size:1.6rem;margin:0 0 .5rem}
-</style>
+<title>Launch Readiness Agent: a free agent for product marketers</title>
+<meta name="description" content="A free agent for product marketers, built from product launch expert Steve Bozic's playbook. It plans your product launch, checks it every week, and drafts the follow-ups. Runs locally in Claude Code.">
+<meta property="og:title" content="Launch Readiness Agent">
+<meta property="og:description" content="Keep every team on your product launch moving together. Free. Runs locally.">
+<meta property="og:image" content="https://shaalinp.github.io/launch-readiness-agent/assets/img/poster.jpg">
+<meta property="og:url" content="https://shaalinp.github.io/launch-readiness-agent/">
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<h1>Launch Readiness Agent</h1>
-<p>A free agent for product marketers that runs locally in Claude Code. The full site is on its way.</p>
-<p>In the meantime, the agent and its setup notes are on <a href="https://github.com/shaalinp/launch-readiness-agent">GitHub</a>.</p>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+ <a class="logo" href="index.html">Launch Readiness Agent</a>
+ <nav aria-label="Main">
+  <a class="hide-sm" href="try.html">Test it</a>
+  <a href="setup.html">Get the agent</a>
+  <a class="hide-sm" href="index.html#updates">Newsletter</a>
+  <a class="gh" href="https://github.com/shaalinp/launch-readiness-agent">GitHub ↗</a>
+ </nav>
+</div></header>
+
+<main id="main">
+
+<div class="wrap hero">
+ <div>
+  <span class="pill">Free agent for product marketers</span>
+  <h1>Keep every team on your product launch <span class="hl">moving together.</span></h1>
+  <p class="lede">Built from product launch expert Steve Bozic's playbook. It turns your launch into a plan with an owner and date for every task, checks it every week, and drafts the nudges and status reports. You stay in charge.</p>
+  <div class="actions">
+   <a class="btn primary" href="try.html">Test it in your browser</a>
+   <a class="btn dark" href="setup.html">Get the agent →</a>
+  </div>
+  <p class="req"><b>You'll need:</b> a paid Claude plan, the Claude desktop app, and Node.js. Free, about 15 minutes to set up.</p>
+ </div>
+ <div style="position:relative">
+  <div class="video"><img src="assets/img/poster.jpg" alt="Launch Readiness Agent, with product launch expert Steve Bozic"></div>
+ </div>
+</div>
+
+<div class="strip"><ul class="wrap">
+ <li>Free and open source</li><li>Runs locally on your computer</li><li>Drafts messages, never sends them</li><li>Practice launch included</li>
+</ul></div>
+
+<section aria-labelledby="how-h"><div class="wrap">
+ <div class="mono">How it works</div>
+ <h2 id="how-h">From kickoff to retro, every week.</h2>
+ <p class="sub">Give it your launch tier, team and dates. It does the project management, so you can spend your time on launch strategy.</p>
+ <ol class="steps">
+  <li class="step"><div class="n" aria-hidden="true">1</div><b>Builds the plan</b><p>Every task gets one owner and one date, from Steve's launch playbook. You approve it.</p></li>
+  <li class="step on"><div class="n" aria-hidden="true">2</div><b>Checks it weekly</b><p>Scores every task and tells you if your launch date is still realistic, and why.</p>
+   <div class="tags"><span class="tag ok">on track</span><span class="tag risk">at risk</span><span class="tag off">off track</span></div></li>
+  <li class="step"><div class="n" aria-hidden="true">3</div><b>Drafts the follow-ups</b><p>Nudges for task owners and a status report for leadership. You review and send.</p></li>
+  <li class="step"><div class="n" aria-hidden="true">4</div><b>Handles slips</b><p>Shows what moves downstream, preps your go/no-go, and writes the retro.</p></li>
+ </ol>
+ <p class="nosend"><b>It drafts; you send.</b> The agent doesn't message anyone, post to Slack, or read your calendar. Your launch files stay on your computer.</p>
+</div></section>
+
+<section class="practice" aria-labelledby="try-h"><div class="wrap">
+ <div class="mono">Test it in your browser · 2 minutes · nothing to install</div>
+ <h2 id="try-h">Test the agent before you run your real launch.</h2>
+ <div class="teaser">
+  <div>
+   <p class="sub">Run a practice launch: a sample product launch, fast-forwarded four weeks. Each week something slips. You decide what to do, and see how the agent scores it and what it drafts.</p>
+   <div class="actions"><a class="btn primary" href="try.html">Start the practice launch</a></div>
+  </div>
+  <figure class="panel" aria-label="Example weekly check-in from the practice launch">
+   <div class="top"><span>This week's check-in</span><span class="mono" style="text-transform:none">Practice launch</span></div>
+   <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Team</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+     <tr><td>Pricing approved<small>forecast 10 days after due</small></td><td>Pricing &amp; packaging</td><td><span class="tag off">off track</span></td></tr>
+     <tr><td>Sales pricing slide<small>blocked by pricing; the 10-day slip fits in 14 days of slack</small></td><td>Product marketing</td><td><span class="tag risk">at risk</span></td></tr>
+     <tr><td>Claims review</td><td>Legal</td><td><span class="tag ok">on track</span></td></tr>
+    </tbody>
+   </table>
+   <div class="verdict"><b>GA date: still realistic</b>The work blocked by pricing still fits before GA.</div>
+   <figcaption class="practice-label">Made-up data from the practice launch.</figcaption>
+  </figure>
+ </div>
+</div></section>
+
+<section aria-labelledby="who-h"><div class="wrap">
+ <div class="mono">Who built it</div>
+ <h2 id="who-h">A launch expert's playbook, built into an agent.</h2>
+ <div class="people">
+  <div class="person"><img src="assets/img/steve-bozic.jpg" alt="Steve Bozic" width="96" height="96"><div><b>Steve Bozic</b><div class="mono" style="margin:4px 0 6px">Product launch expert</div><p>Has run launch readiness at scale, a role most companies don't have. The plan, checks and gates come from his playbook.</p></div></div>
+  <div class="person"><div class="ph" aria-hidden="true">SP</div><div><b>Shaalin Parekh</b><div class="mono" style="margin:4px 0 6px">Builds agents for go-to-market teams</div><p>Turned the playbook into an agent that runs locally and keeps you in control.</p></div></div>
+ </div>
+</div></section>
+
+<section class="signup" id="updates" aria-labelledby="updates-h"><div class="wrap">
+ <div class="mono">Stay in the loop</div>
+ <h2 id="updates-h">Get Shaalin's newsletter.</h2>
+ <p class="sub">AI for go-to-market, and where new agents are announced. Tick the box if you'd also like Steve to follow up about your launch.</p>
+ <form class="form" id="signup" method="post" data-live="false" novalidate>
+  <fieldset class="form-body" disabled>
+  <div class="field">
+   <input id="signup-email" type="email" name="email_address" autocomplete="email" placeholder="you@company.com" aria-label="Email address" required>
+   <button class="btn primary" type="submit">Sign up</button>
+  </div>
+  <label class="opt"><input type="checkbox" name="tags[]" value="26700794" id="want-steve">I'd like Steve Bozic, a product launch expert, to follow up about my product launch</label>
+  </fieldset>
+  <p class="status" role="status" aria-live="polite">Sign-ups open soon.</p>
+  <p class="priv">We'll email you to confirm. Shaalin Parekh sees your sign-up. Steve Bozic sees it only if you tick the box above and confirm your email. Unsubscribe anytime. <a href="privacy.html">Privacy</a></p>
+ </form>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+ <span>Launch Readiness Agent v0.1.0 · Free and open source · It drafts; you send.</span>
+ <span><a href="https://github.com/shaalinp/launch-readiness-agent">GitHub</a> · <a href="https://github.com/shaalinp/launch-readiness-agent/issues/new/choose">Send feedback</a> · <a href="privacy.html">Privacy</a> · <a href="https://agentgtm.ai">agentgtm.ai</a></span>
+</div></footer>
+
+<script src="assets/js/signup.js" defer></script>
 </body>
 </html>

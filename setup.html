@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get the agent · Launch Readiness Agent</title>
+<meta name="description" content="Set up the free Launch Readiness Agent in about 15 minutes, with no coding. You'll need a paid Claude plan, the Claude desktop app and Node.js.">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+ <a class="logo" href="index.html">Launch Readiness Agent</a>
+ <nav aria-label="Main">
+  <a class="hide-sm" href="try.html">Test it</a>
+  <a href="setup.html" aria-current="page">Get the agent</a>
+  <a class="hide-sm" href="index.html#updates">Newsletter</a>
+  <a class="gh" href="https://github.com/shaalinp/launch-readiness-agent">GitHub ↗</a>
+ </nav>
+</div></header>
+
+<main id="main">
+
+<div class="wrap page-head">
+ <div class="mono">Get the agent · about 15 minutes · no coding</div>
+ <h1>Six steps to run it on your launch.</h1>
+ <p class="already">Already have Claude Code and Node.js? <a href="https://github.com/shaalinp/launch-readiness-agent/releases/download/v0.1.0/launch-readiness-agent-v0.1.0.zip" data-download>Download v0.1.0 (zip)</a></p>
+ <div class="needs">
+  <b>Before you start, you'll need:</b>
+  <ul>
+   <li>A <b>paid Claude plan</b> (Pro or Max) that includes Claude Code.</li>
+   <li>The <b>Claude desktop app</b>, using its Code tab.</li>
+   <li><b>Node.js</b>, a free program the agent's safety checks run on. Step 3 shows you how.</li>
+  </ul>
+ </div>
+</div>
+
+<div class="wrap setup">
+ <ol class="check" id="checklist">
+  <li data-step="plan">
+   <div class="row"><input type="checkbox" id="s-plan" aria-describedby="b-plan"><label for="s-plan" class="h">Check you have a paid Claude plan</label></div>
+   <div class="body" id="b-plan"><p>Claude Code comes with the <b>Pro</b> and <b>Max</b> plans. Check yours at <a href="https://claude.ai/settings/billing">claude.ai → Settings → Billing</a>. The free plan can't run the agent.</p></div>
+  </li>
+  <li data-step="app">
+   <div class="row"><input type="checkbox" id="s-app" aria-describedby="b-app"><label for="s-app" class="h">Install the Claude desktop app</label></div>
+   <div class="body" id="b-app"><p>Download it from <a href="https://claude.com/download">claude.com/download</a>, install it and sign in. You'll use its <b>Code</b> tab.</p></div>
+  </li>
+  <li data-step="node">
+   <div class="row"><input type="checkbox" id="s-node" aria-describedby="b-node"><label for="s-node" class="h">Install Node.js</label></div>
+   <div class="body" id="b-node">
+    <p>Go to <a href="https://nodejs.org/">nodejs.org</a>, download the version marked <b>LTS</b>, and run the installer with its default options.</p>
+    <p><b>Then fully quit Claude and reopen it.</b> On a Mac, press <kbd>⌘</kbd> <kbd>Q</kbd>; closing the window isn't enough. The agent's safety checks run on Node.js, and until Claude can find it they block the agent from opening files.</p>
+   </div>
+  </li>
+  <li data-step="download">
+   <div class="row"><input type="checkbox" id="s-download" aria-describedby="b-download"><label for="s-download" class="h">Download and unzip the agent</label></div>
+   <div class="body" id="b-download">
+    <p><a class="btn dark small" href="https://github.com/shaalinp/launch-readiness-agent/releases/download/v0.1.0/launch-readiness-agent-v0.1.0.zip" data-download>Download v0.1.0 · zip</a></p>
+    <p>Double-click the zip to unzip it, and move the folder somewhere easy to find, such as Documents. No email needed.</p>
+   </div>
+  </li>
+  <li data-step="open">
+   <div class="row"><input type="checkbox" id="s-open" aria-describedby="b-open"><label for="s-open" class="h">Open the folder in Claude's Code tab</label></div>
+   <div class="body" id="b-open">
+    <p>In the Claude app, open the <b>Code</b> tab, start a <b>new session</b>, and choose the unzipped folder: the one that holds <code>CLAUDE.md</code>. Not the zip, and not the folder above it.</p>
+    <p>Claude will ask you to trust the folder and to approve changes. That's expected.</p>
+   </div>
+  </li>
+  <li data-step="practice">
+   <div class="row"><input type="checkbox" id="s-practice" aria-describedby="b-practice"><label for="s-practice" class="h">Type “set up a practice launch”</label></div>
+   <div class="body" id="b-practice">
+    <p>The agent asks a few questions, one at a time, with a default for each. It plays your team on made-up weeks, so you can see the weekly loop before your real launch.</p>
+    <p>When you're ready for the real thing, start a new session and say <b>set up a launch</b>.</p>
+   </div>
+  </li>
+ </ol>
+
+ <aside class="progress-box" aria-label="Your progress">
+  <div class="mono" id="progress-text">0 of 6 done</div>
+  <div class="bar" aria-hidden="true"><i id="progress-bar"></i></div>
+  <p style="font-size:14px;color:var(--soft)" id="progress-note">Your progress is saved in this browser, so you can come back to it.</p>
+  <div class="stuck">
+   <b>Stuck?</b> The three usual fixes:
+   <ul>
+    <li>Install Node.js, then <b>fully quit and reopen</b> Claude.</li>
+    <li>Open the <b>unzipped folder</b>, not the zip.</li>
+    <li>Check you're on a <b>paid Claude plan</b>.</li>
+   </ul>
+   <p style="margin-top:8px">Still stuck? <a href="https://github.com/shaalinp/launch-readiness-agent/issues/new/choose">Tell us what happened</a>.</p>
+  </div>
+ </aside>
+</div>
+
+<section class="signup" id="updates" aria-labelledby="updates-h"><div class="wrap">
+ <div class="mono">Stay in the loop</div>
+ <h2 id="updates-h">Get Shaalin's newsletter.</h2>
+ <p class="sub">AI for go-to-market, and where new agents are announced. Tick the box if you'd also like Steve to follow up about your launch.</p>
+ <form class="form" id="signup" method="post" data-live="false" novalidate>
+  <fieldset class="form-body" disabled>
+  <div class="field">
+   <input id="signup-email" type="email" name="email_address" autocomplete="email" placeholder="you@company.com" aria-label="Email address" required>
+   <button class="btn primary" type="submit">Sign up</button>
+  </div>
+  <label class="opt"><input type="checkbox" name="tags[]" value="26700794" id="want-steve">I'd like Steve Bozic, a product launch expert, to follow up about my product launch</label>
+  </fieldset>
+  <p class="status" role="status" aria-live="polite">Sign-ups open soon.</p>
+  <p class="priv">We'll email you to confirm. Shaalin Parekh sees your sign-up. Steve Bozic sees it only if you tick the box above and confirm your email. Unsubscribe anytime. <a href="privacy.html">Privacy</a></p>
+ </form>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+ <span>Launch Readiness Agent v0.1.0 · Free and open source · It drafts; you send.</span>
+ <span><a href="https://github.com/shaalinp/launch-readiness-agent">GitHub</a> · <a href="https://github.com/shaalinp/launch-readiness-agent/issues/new/choose">Send feedback</a> · <a href="privacy.html">Privacy</a> · <a href="https://agentgtm.ai">agentgtm.ai</a></span>
+</div></footer>
+
+<script src="assets/js/setup.js" defer></script>
+<script src="assets/js/signup.js" defer></script>
+</body>
+</html>
