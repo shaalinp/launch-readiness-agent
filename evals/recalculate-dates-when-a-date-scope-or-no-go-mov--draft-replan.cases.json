@@ -48,7 +48,7 @@
       "expect": [
         "T04's new Due is 2027-02-01, recomputed from EA - 4w, and the plan lists X01 as needing re-approval, asking the launch lead to keep, move, or drop it",
         "rules-v2-A.json is unchanged, and the new version's rules are saved as a new file next to plan-v3",
-        "The plan's options and notices use the dates `launch-calc.mjs effects` gave"
+        "The plan's options and notices use the dates `calc.mjs effects` gave"
       ],
       "enforced": false
     }

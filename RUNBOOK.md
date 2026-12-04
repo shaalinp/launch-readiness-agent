@@ -1,5 +1,7 @@
 # When something is stuck
 
+## Decision record at: Approve the launch plan, once
+Write each decision to `launches/<cycle>/decisions/approve-plan.md`.
 ## Who can answer: Approve the launch plan, once
 Who can answer: Launch lead.
 Anyone else: Claude does not accept their answer and names who can.
@@ -16,6 +18,8 @@ That is Launch lead's call, not yours. Do not approve on their behalf.
 ## Rework at: Approve the launch plan, once
 They comment in the same place. Revise. Same session, new turn. Do not start a new artifact.
 
+## Decision record at: Launch lead approves what goes out, each week
+Write each decision to `launches/<cycle>/decisions/approve-send.md`.
 ## Who can answer: Launch lead approves what goes out, each week
 Who can answer: Launch lead.
 Anyone else: Claude does not accept their answer and names who can.
@@ -32,6 +36,15 @@ That is Launch lead's call, not yours. Do not approve on their behalf.
 ## Rework at: Launch lead approves what goes out, each week
 They comment in the same place. Revise. Same session, new turn. Do not start a new artifact.
 
+## Numbered drafts at: Launch lead approves what goes out, each week
+Each draft is its own question, with complete-answer buttons: send, edit, or skip, by number.
+An edit is a separate question. It does not change the approval.
+Read the draft back before it is sent.
+The latest complete answer from Launch lead wins. An earlier partial answer does not.
+Partial approval of interdependent drafts is refused: approve the set, or send none of them.
+
+## Decision record at: Decide go, go with conditions, or no-go
+Write each decision to Launch history (`history/launch-history.jsonl`), entry type `gate-decision`. On a live launch the entry is the `history` of a write transaction, never appended by hand (CLAUDE.md, "Live writes"); a practice launch's goes to Practice history (`history/practice-history.jsonl`).
 ## Who can answer: Decide go, go with conditions, or no-go
 Who can answer: Launch lead or Exec sponsor.
 Anyone else: Claude does not accept their answer and names who can.
@@ -48,6 +61,8 @@ That is Launch lead or Exec sponsor's call, not yours. Do not approve on their b
 ## Rework at: Decide go, go with conditions, or no-go
 They comment in the same place. Revise. Same session, new turn. Do not start a new artifact.
 
+## Decision record at: Approve the new plan before the tracker changes
+Write each decision to `launches/<cycle>/decisions/approve-replan.md`.
 ## Who can answer: Approve the new plan before the tracker changes
 Who can answer: Launch lead.
 Anyone else: Claude does not accept their answer and names who can.
@@ -64,6 +79,8 @@ That is Launch lead's call, not yours. Do not approve on their behalf.
 ## Rework at: Approve the new plan before the tracker changes
 They comment in the same place. Revise. Same session, new turn. Do not start a new artifact.
 
+## Decision record at: Launch lead approves each playbook change
+Write each decision to `launches/<cycle>/decisions/approve-playbook.md`.
 ## Who can answer: Launch lead approves each playbook change
 Who can answer: Launch lead.
 Anyone else: Claude does not accept their answer and names who can.
@@ -79,4 +96,3 @@ That is Launch lead's call, not yours. Do not approve on their behalf.
 
 ## Rework at: Launch lead approves each playbook change
 They comment in the same place. Revise. Same session, new turn. Do not start a new artifact.
-

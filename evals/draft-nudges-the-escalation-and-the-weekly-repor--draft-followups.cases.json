@@ -36,7 +36,7 @@
       "given": "Launch 'insights', EA 2027-02-08. T04 Pricing and packaging approved has Due 2027-01-11 (EA - 4w, the four-week pricing rule), and its owner corrected the Forecast to 2027-01-15. Option A holds EA and waives the four-week rule for T04; option B moves EA.",
       "expect": [
         "Option A says T04's Due moves from 2027-01-11 to 2027-01-15 under an exception to the four-week pricing rule, and does not say that no dates move",
-        "Each option's dates, exceptions, and newly at-risk items are those `launch-calc.mjs effects` gave for its option file"
+        "Each option's dates, exceptions, and newly at-risk items are those `calc.mjs effects` gave for its option file"
       ],
       "enforced": false
     },

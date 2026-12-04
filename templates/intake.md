@@ -1,6 +1,6 @@
 # Launch intake: <product name>
 
-The agent fills this in with you during the first run, one question at a time, and saves it as `launches/<launch>/intake.md`. You never fill in a blank form. To change an answer later, ask the agent: it runs `node scripts/intake.mjs set <launch> <field> <value>`, which changes the row here and the same answer in `setup/state.json` together. Each row shows the default the agent will use when you say "use the default".
+The agent fills this in with you during the first run, one question at a time, and saves it as `launches/<launch>/intake.md`. You never fill in a blank form. To change an answer later, ask the agent: it runs `node scripts/intake.mjs set <launch> <field> <value>`, which changes the row here and the same answer in `setup/launches.json` together. Each row shows the default the agent will use when you say "use the default".
 
 If you would rather fill it in first, `launch-intake-template.xlsx` in this folder is the same intake as a Google Sheets template: tabs for tiers 1 and 2 (tier 3 is taken in chat), each with a Check column, and a Guide tab. Give the agent the sheet's link at the first run and it copies your answers into the file below, then asks only for the blanks. Later changes go to that file or to the agent, not to the sheet.
 

@@ -1,7 +1,7 @@
 ---
 name: first-run
-description: "Set this folder up for its first launch: confirm the folder loaded, choose where the tracker, playbook, and launch folder live (files here by default, Google Sheets or Drive if the person prefers), take the launch intake one question at a time with the starter defaults offered first, derive the launch short name, and record every answer in setup/state.json so no later session asks again. Also sets up a practice launch on its own copies of the tracker, playbook, launch folder, and history. Run before step 1 whenever setup/state.json is missing, or when the person says 'set up', 'new launch', 'practice launch', or 'start'."
-allowed-tools: Read, Edit(./setup/state.json), Edit(./launches/**), Edit(./practice/**), Edit(./playbook/**), Bash(node scripts/check-connections.mjs), Bash(node scripts/intake.mjs set *), Bash(node scripts/intake.mjs get *), Bash(node scripts/set-mode.mjs *), Bash(node scripts/stage-write.mjs setup), Bash(node scripts/reconcile.mjs *), Edit(./runs/proposed.json), Edit(./runs/readback.json)
+description: "Set this folder up for its first launch: confirm the folder loaded, choose where the tracker, playbook, and launch folder live (files here by default, Google Sheets or Drive if the person prefers), take the launch intake one question at a time with the starter defaults offered first, derive the launch short name, and record every answer in setup/launches.json so no later session asks again. Also sets up a practice launch on its own copies of the tracker, playbook, launch folder, and history. Run before step 1 whenever setup/launches.json is missing, or when the person says 'set up', 'new launch', 'practice launch', or 'start'."
+allowed-tools: Read, Edit(./setup/launches.json), Edit(./launches/**), Edit(./practice/**), Edit(./playbook/**), Bash(node scripts/check-connections.mjs), Bash(node scripts/intake.mjs set *), Bash(node scripts/intake.mjs get *), Bash(node scripts/intake.mjs carry-over), Bash(node scripts/set-mode.mjs *), Bash(node scripts/stage-write.mjs setup), Bash(node scripts/reconcile.mjs *), Edit(./runs/proposed.json), Edit(./runs/readback.json)
 ---
 
 # First run
@@ -10,8 +10,8 @@ This folder ships with a starter playbook, an empty tracker, an empty launch fol
 
 Rules for the whole conversation:
 - One question at a time. Offer the default first, as the first option, so "use the default" is always a complete answer.
-- Never ask for something that is already recorded in `setup/state.json`, `connections.json`, or an existing `launches/<launch>/intake.md`. Read them first and say what you found.
-- Record each answer as soon as it is given: a system location with `node scripts/bind-system.mjs`, everything else in `setup/state.json` and the intake file. An answer that lives only in this chat is lost to the next session.
+- Never ask for something that is already recorded in `setup/launches.json`, `connections.json`, or an existing `launches/<launch>/intake.md`. Read them first and say what you found.
+- Record each answer as soon as it is given: a system location with `node scripts/bind-system.mjs`, everything else in `setup/launches.json` and the intake file. An answer that lives only in this chat is lost to the next session.
 - Do not invent a playbook section, a column, or a date. When something is missing and there is no default, say so and ask.
 
 ## 0. Check the folder loaded
@@ -20,9 +20,11 @@ Check for Node first: if the session showed a notice that Node.js is not install
 
 ## 1. What is already recorded
 
-Read `setup/state.json` if it exists. If it names a launch whose plan is approved, say so and ask which step they want: the weekly score, a gate packet, a date change, a new launch, or a practice launch. If the request already names one of these (a new launch, a practice launch), skip the question and do it. A new launch repeats sections 4 and 5 only; the systems and the playbook stay. A practice launch is section 1a, then sections 4 and 5.
+If `setup/launches.json` does not exist, run `node scripts/intake.mjs carry-over` first, as its own command. A folder upgraded from v0.1.0 kept its answers in `setup/state.json`; the script carries them into `setup/launches.json` once and never changes `setup/state.json`. If it prints a "Setup: carried" line, tell the person that line and go on as if the file had been there; never ask again for what it carried over. Do not read or edit `setup/state.json` yourself.
 
-If there is no `setup/state.json`, say in two sentences what this folder is and that setup takes a few minutes of questions. Then ask once, live first: is this a live launch or a practice launch? If the request already says practice or live, skip this question. A request that says "practice", "test run" (the word in older copies of the intake sheet), "fake data", "dummy", "just testing", "rehearse", "simulate", or "made-up" means practice.
+Read `setup/launches.json` if it exists. If it names a launch whose plan is approved, say so and ask which step they want: the weekly score, a gate packet, a date change, a new launch, or a practice launch. If the request already names one of these (a new launch, a practice launch), skip the question and do it. A new launch repeats sections 4 and 5 only; the systems and the playbook stay. A practice launch is section 1a, then sections 4 and 5.
+
+If there is no `setup/launches.json`, say in two sentences what this folder is and that setup takes a few minutes of questions. Then ask once, live first: is this a live launch or a practice launch? If the request already says practice or live, skip this question. A request that says "practice", "test run" (the word in older copies of the intake sheet), "fake data", "dummy", "just testing", "rehearse", "simulate", or "made-up" means practice.
 
 - Live (the default): the plan, tracker, and history it writes are the real launch's, and the nudges and reports it drafts are for real people, sent only by the launch lead. Say so plainly, then go on to section 2.
 - Practice: a rehearsal on made-up weeks, kept apart from everything live. Go to section 1a. A person can set up a practice launch beside a live one at any time.
@@ -36,7 +38,7 @@ Only when the person chose practice. Nothing a practice launch writes touches th
 - Register the launch first: `node scripts/set-mode.mjs <launch> practice practice/<launch>/launch-tracker.csv` (or the practice sheet's link, below). A tracker copy is refused until it is registered; a practice launch can never use the live tracker, and set-mode refuses a tracker another practice launch already uses.
 - Make the copies once, as files in this folder even when the live tracker is a Google Sheet, with the file tools, one file at a time and no shell commands (writing a file creates its folder): `practice/<launch>/playbook.md`, a copy of `playbook/playbook.md`; `practice/<launch>/launch-tracker.csv`, the header row of `tracker/launch-tracker.csv` only; and `practice/<launch>/launch-folder/README.md` with one line saying this is that practice launch's folder. If the copies already exist for this launch, keep them. Never copy or reuse another practice launch's files, and never write the files of the older single-folder layout (`practice/playbook.md`, `practice/launch-tracker.csv`) for a new launch.
 - The practice tracker can be a Google Sheet instead of `practice/<launch>/launch-tracker.csv`, so the launch lead can watch it change: offer it only when Google Sheets is connected. They make their own copy of the tracker template (the Sheets one, or `templates/launch-tracker-template.xlsx` imported) with "practice" in its name, and give you its link. Check that it is not the live tracker in `connections.json` or in any live launch's entry, and not another practice launch's sheet, that its title says practice, and that its `Tracker` tab has the header row and no task rows; if any check fails, say which and use the CSV. Name that sheet as the tracker in this launch's `systems`, and write only its `Tracker` tab.
-- Record it in `setup/state.json` under the practice launch's name: `"mode": "practice"`, `"systems"` naming the three copies in `practice/<launch>/`, and `"history": "practice-history"` (shape in section 6).
+- Record it in `setup/launches.json` under the practice launch's name: `"mode": "practice"`, `"systems"` naming the three copies in `practice/<launch>/`, and `"history": "practice-history"` (shape in section 6).
 - Ask once for the practice date the launch starts on, unless the request gave one. On a practice launch every date written or passed (Last update, `--as-of`, the plan approval date, any "today") is the practice date, never the calendar's.
 - Say once how practice runs: the launch lead says what date it is ("it is the week of 2027-01-11"). A jump forward follows "Practice weeks and jumps" in CLAUDE.md: it stops at every gate review it crosses, for a real packet and the launch lead's decision, and the weeks between are not observed, so nothing is recorded for them. Owner updates come from the launch lead, or from a scenario they ask for ("a rough launch"); the agent writes made-up updates into the practice tracker, says each one is made up, and records each made-up reply as its own `source: "made-up"` event with its practice date, task, and owner. A deliverable the scenario needs is a file in `practice/<launch>/launch-folder/`. Drafts are headed "PRACTICE", nobody is sent anything, and "sent" means what the launch lead says they would have sent. Retro edits go to `practice/<launch>/playbook.md`; one reaches the real playbook only if the launch lead later asks for it during a live launch's playbook step.
 
@@ -61,7 +63,7 @@ Ask once: do they have a launch playbook of their own (a task list, lead times, 
 - Starter: keep it. Confirm the tier scale in one line ("Tier 1 is a company launch the exec sponsor gates; tier 2 a product launch you gate; tier 3 a feature note") and go on.
 - Their own: ask them to paste it or name the file. Replace the contents of `playbook/playbook.md` with it, keeping the eight section names from the starter (Scope, Setup rules, Tasks, Gates, Risk scoring rules, Re-plan rules, Retro rules, Change log). For each section their playbook does not cover, keep the starter's section and say so, marked "starter default". Do not merge the two task lists; use theirs.
 
-Write the choice to `setup/state.json` (`playbook.source`: `starter` or `own`, and the date).
+Write the choice to `setup/launches.json` (`playbook.source`: `starter` or `own`, and the date).
 
 ## 4. The launch intake
 
@@ -75,9 +77,9 @@ If the person already filled the intake somewhere else (a Google Sheet, a doc, a
 - Seats: a seat with no name is "unowned"; say the plan will flag its tasks.
 - A live launch whose people are placeholders (names like "Test ...", "TBD", "placeholder", or "test placeholder") looks like a test. Say so, and recommend a practice launch, with a practice Sheet when Google Sheets is connected, so nothing made up reaches the live tracker or Launch history. Go on live only if the launch lead says it is a real launch.
 
-Save the filled table as `launches/<launch>/intake.md`, every row of `templates/intake.md` in its order with the answers in the "Your answer" column. Save the short name, tier, dates, deciders, holiday rule, and seats in `setup/state.json` as well (shape in section 6). The deciders and the holiday rule are saved as the intake gave them, or as the playbook's defaults when it left them blank; section 5 confirms them.
+Save the filled table as `launches/<launch>/intake.md`, every row of `templates/intake.md` in its order with the answers in the "Your answer" column. Save the short name, tier, dates, deciders, holiday rule, and seats in `setup/launches.json` as well (shape in section 6). The deciders and the holiday rule are saved as the intake gave them, or as the playbook's defaults when it left them blank; section 5 confirms them.
 
-Once both files exist, change an answer only with `node scripts/intake.mjs set <launch> <field> <value>`, never by editing either file or with a script of your own. It changes the existing row in the intake and the same answer in `setup/state.json` together, then prints both as read back from disk; show that to the person. Several answers go in one command as pairs, for example the seats: `node scripts/intake.mjs set insights pm "Ana Ruiz" pmm "Ben Ode" legal unowned`. Field names are the intake's row names or short keys (`node scripts/intake.mjs get <launch>` lists them with their current answers). If it refuses, say why in its words and do not work around it: the short name and live or practice do not change once set, and a system location is bound as in section 2.
+Once both files exist, change an answer only with `node scripts/intake.mjs set <launch> <field> <value>`, never by editing either file or with a script of your own. It changes the existing row in the intake and the same answer in `setup/launches.json` together, then prints both as read back from disk; show that to the person. Several answers go in one command as pairs, for example the seats: `node scripts/intake.mjs set insights pm "Ana Ruiz" pmm "Ben Ode" legal unowned`. Field names are the intake's row names or short keys (`node scripts/intake.mjs get <launch>` lists them with their current answers). If it refuses, say why in its words and do not work around it: the short name and live or practice do not change once set, and a system location is bound as in section 2.
 
 ## 5. Who decides, and the calendar
 
@@ -88,7 +90,7 @@ Confirm in one question each, default first. Both files exist by now, so record 
 
 ## 6. Hand off to step 1
 
-Write `setup/state.json` in this shape, register the launch with `node scripts/set-mode.mjs <launch> live` (a practice launch was registered in section 1a), then say what was recorded and start step 1 (build the plan) from `launches/<launch>/intake.md` without asking anything the state answers:
+Write `setup/launches.json` in this shape, register the launch with `node scripts/set-mode.mjs <launch> live` (a practice launch was registered in section 1a), then say what was recorded and start step 1 (build the plan) from `launches/<launch>/intake.md` without asking anything the state answers:
 
 ```json
 {
@@ -129,5 +131,5 @@ The `systems` values mirror `connections.json`; `connections.json` wins if they 
 ## Report these checks
 
 - `CHECK first-run-folder-loaded pass|fail` — `runs/log.jsonl` existed before any question was asked.
-- `CHECK first-run-no-repeat-question pass|fail` — no question was asked whose answer was already in `setup/state.json` or `connections.json`.
-- `CHECK first-run-state-written pass|fail` — `setup/state.json` exists with the launch, its dates, deciders, and systems, and `launches/<launch>/intake.md` exists.
+- `CHECK first-run-no-repeat-question pass|fail` — no question was asked whose answer was already in `setup/launches.json` or `connections.json`.
+- `CHECK first-run-state-written pass|fail` — `setup/launches.json` exists with the launch, its dates, deciders, and systems, and `launches/<launch>/intake.md` exists.

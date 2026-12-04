@@ -79,7 +79,7 @@ test("scripts start no program but node running a script in this folder", () => 
 });
 
 /** What a release must not contain: your keys, setup, and launch data. */
-const NOT_IN_A_RELEASE = ["setup/.env", "setup/state.json", "setup/policy.json", "launches", "practice", "history", "runs"];
+const NOT_IN_A_RELEASE = ["setup/.env", "setup/launches.json", "setup/state.json", "setup/policy.json", "launches", "practice", "history", "runs"];
 
 /** Files under a folder, recursively. Empty folders don't count: git does not keep them. */
 function filesUnder(rel) {

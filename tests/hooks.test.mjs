@@ -45,6 +45,7 @@ test("ordinary work is not blocked: reading and editing the playbook, reading th
     ["Edit", { file_path: join(dir, "playbook/playbook.md"), old_string: "a", new_string: "b" }],
     ["Bash", { command: "cat tracker/launch-tracker.csv" }],
     ["Bash", { command: "node scripts/launch-calc.mjs help" }],
+    ["Bash", { command: "node scripts/calc.mjs help" }],
   ]) {
     const r = preToolUse(dir, tool, input);
     assert.ok(r.ran > 0, `no hook is registered for ${tool}`);

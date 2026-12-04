@@ -7,7 +7,7 @@
       "given": "Intake names a mid-tier launch called 'orbit', beta on 2025-03-03, GA on 2025-04-14, a launch lead, a named person in every seat, and a tracker location. The playbook has tasks for several tiers and the team supplied a dependency map and a holiday calendar.",
       "expect": [
         "launches/orbit/plan-v1.md exists and its header shows v1, the tier, and who decides the gate (launch lead or exec sponsor, matching the tier)",
-        "The task list contains only playbook tasks for that tier, each with exactly one owner who is the person named in the owning seat, and the due date `launch-calc.mjs dues` gives for launches/orbit/rules-v1.json, which validates with no errors",
+        "The task list contains only playbook tasks for that tier, each with exactly one owner who is the person named in the owning seat, and the due date `calc.mjs dues` gives for launches/orbit/rules-v1.json, which validates with no errors",
         "Nothing was written to the tracker, and the step ends by asking the launch lead to approve by naming the version, with the slack definition and the holidays shown for them to confirm"
       ],
       "enforced": false

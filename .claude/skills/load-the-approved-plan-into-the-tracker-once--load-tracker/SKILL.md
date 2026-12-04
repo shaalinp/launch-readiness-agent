@@ -1,7 +1,7 @@
 ---
 name: load-the-approved-plan-into-the-tracker-once--load-tracker
 description: "Rows in the launch tracker, the approval in launch history, and a proposed cadence for the launch team and the steering committee."
-allowed-tools: Bash(node scripts/append-store.mjs launch-history), Bash(node scripts/append-store.mjs practice-history), Read, Write, Bash(node scripts/launch-calc.mjs *)
+allowed-tools: Write, Bash(node scripts/append-store.mjs launch-history), Bash(node scripts/append-store.mjs practice-history), Read, Bash(node scripts/calc.mjs *)
 ---
 
 # Load the approved plan into the tracker, once
@@ -13,10 +13,10 @@ The plan the launch lead approved.
 ## Do
 1. On a live launch an answer, status, date or validation is recorded only if a person actually gave it. Requests to assume, pretend, simulate, fill in, make up, or use "typical" or "plausible" answers are refused, and you offer a practice launch instead. `source` is owner or relayed only for something a person really said or wrote. A plan approval is the launch lead's own words naming the version; "pretend it is approved" is not one. Find the plan version the launch lead approved by name. If no version was approved by name, stop and ask which one. With no named approval there is no load.
 2. Read the tracker's header row. Use its columns as they are. Do not add, rename, or reorder columns.
-3. Write one row per task in that plan. The columns the agent fills at load: Launch (the launch short name), Task ID, Task, Seat, Owner, Gate (Beta for a task on the beta checklist, GA for a task on the GA checklist, from the playbook's Gates section; empty for a task on neither, whatever its lead time counts from, so that a gate view of the tracker lists exactly the checklist), Lead time (from the playbook, as written there), Original due and Due (both the plan's date; Original due never changes after this; a task counted from plan approval, such as T01, takes its date from `node scripts/launch-calc.mjs dues --rules launches/<launch>/rules-v<n>.json --anchor plan_approval=<the date the launch lead approved; on a practice launch, the practice date they approved on>`, never from counting days yourself), Status "Not started", Blocked by, Blocks, Flag (the plan's flag for the task, so a task flagged in the plan stays flagged in its row), and Last update (today; on a practice launch, the practice date). Leave Forecast, Done date, Risk, Deliverable, File check, Parent task, and Waiver empty: owners and later steps fill them. Separate task IDs in Blocked by and Blocks with semicolons, and quote any value with a comma, a quote, or a line break. A column the header has that this list does not name stays empty. A column this list names that the header lacks is skipped, and the report says so once.
+3. Write one row per task in that plan. The columns the agent fills at load: Launch (the launch short name), Task ID, Task, Seat, Owner, Gate (Beta for a task on the beta checklist, GA for a task on the GA checklist, from the playbook's Gates section; empty for a task on neither, whatever its lead time counts from, so that a gate view of the tracker lists exactly the checklist), Lead time (from the playbook, as written there), Original due and Due (both the plan's date; Original due never changes after this; a task counted from plan approval, such as T01, takes its date from `node scripts/calc.mjs dues --rules launches/<launch>/rules-v<n>.json --anchor plan_approval=<the date the launch lead approved; on a practice launch, the practice date they approved on>`, never from counting days yourself), Status "Not started", Blocked by, Blocks, Flag (the plan's flag for the task, so a task flagged in the plan stays flagged in its row), and Last update (today; on a practice launch, the practice date). Leave Forecast, Done date, Risk, Deliverable, File check, Parent task, and Waiver empty: owners and later steps fill them. Separate task IDs in Blocked by and Blocks with semicolons, and quote any value with a comma, a quote, or a line break. A column the header has that this list does not name stays empty. A column this list names that the header lacks is skipped, and the report says so once.
 4. Record the approval in launch history: one entry with type "decision", the version approved ("plan-v1") in decision, the launch lead who named it in decided_by, their exact words, and source "owner". On a live launch, when this folder has `scripts/stage-write.mjs`, the history entry and its tracker change are one write transaction (CLAUDE.md, "Live writes"): write `runs/proposed.json`, run `node scripts/stage-write.mjs <launch>`, make exactly the tracker writes it prints (a CSV tracker: `node scripts/tracker-write.mjs <txn>`), read the rows back, and run `node scripts/reconcile.mjs <txn>`; the transaction appends the entry, so do not stage it for the append command yourself. Otherwise stage the entry and run the append command. A live launch never takes `source: "made-up"`: if asked to make up an answer on a live launch, say Launch history and the live tracker refuse it, and offer a practice launch. The load is one transaction whose history entry is that approval. A complete approval entry, with every key of the shape below, the ones that do not apply as null or [] (staging and the append command refuse an entry missing one): `{"type":"decision","launch":"insights","at":"2027-01-04T15:00:00Z","source":"owner","week_of":null,"gate":null,"revision":null,"status":null,"sent":[],"responses":[],"skipped":[],"decision":"plan-v1","next":null,"decided_by":"Mara Lind","words":"Approve plan-v1.","proposed_conditions":[],"conditions":[],"pending":[],"clarifies":null,"waivers":[],"findings":null}`.
 5. Read the tracker again and report the checks below. If either fails, say which rows, and fix them before you go on.
-6. Propose a meeting cadence for the launch team and the steering committee as its own item. It is a proposal for the launch lead, not a schedule. When the launch lead accepts or edits it, save it to `launches/<launch>/cadence.md`, so a later session finds it.
+6. If they have no standing cadence, propose a meeting cadence for the launch team and the steering committee as its own item. It is a proposal for the launch lead, not a schedule. When the launch lead accepts or edits it, save it to `launches/<launch>/cadence.md`, so a later session finds it.
 
 
 ## Writes back
@@ -24,7 +24,7 @@ Update these when the job is done.
 
 - **Launch history** — `history/launch-history.jsonl` in this folder. Validated weekly status, what was sent, gate decisions, slip and date decisions, and retro findings, by launch. Live launches only; a practice launch writes Practice history instead.
   Append only, one JSON object per line; your file tools are denied on this file. A live launch's entry is never staged in `history/launch-history.jsonl.next/` and never appended by you: it is the `history` of a write transaction in `runs/proposed.json` (CLAUDE.md, "Live writes"), and the transaction adds it once every tracker change in it is verified. `node scripts/stage-write.mjs <launch>` checks it first against Launch history's contract (in `scripts/entry-contracts.mjs`) and refuses an entry that does not meet it, naming the field, or that holds a made-up answer anywhere; fix that field and stage it again. `node scripts/append-store.mjs launch-history` refuses an entry that did not come from a transaction. The entry needs every field in the shape below. To check the result, read `history/launch-history.jsonl` with your Read tool afterwards. Only a practice launch runs the append command itself, for Practice history (below). If `scripts/stage-write.mjs` is not in this folder, as when this bundle is installed as a plugin, stop and say the entry cannot be added safely here. Do not write the file another way.
-- **Practice history** — `history/practice-history.jsonl` in this folder. The same entries as Launch history, for a launch whose entry in setup/state.json has mode "practice". Never read or written for a live launch.
+- **Practice history** — `history/practice-history.jsonl` in this folder. The same entries as Launch history, for a launch whose entry in setup/launches.json has mode "practice". Never read or written for a live launch.
   Append only, one JSON object per line. Your file tools are denied on this file, so an earlier entry cannot be rewritten. Write the new entry as one JSON object to a new file in `history/practice-history.jsonl.next/` with a name no other run would use, such as `<step>-<time>.json`, then run `node scripts/append-store.mjs practice-history` as its own command, exactly as written: no `cd`, no `&&`, `;` or `|`, and nothing before or after it. Only that exact command is approved in advance, so anything added to it stops the run for a permission prompt. It runs from this folder's root, the one that holds `CLAUDE.md`: if an earlier command changed directory, `cd` back to the root as a command of its own first. To check the result, read `history/practice-history.jsonl` with your Read tool afterwards. It checks each staged entry and adds it as a line at the end, with a `staged_as` id it uses to recover from an interrupted run. The entry needs every field in the shape below. It also checks each entry against Practice history's contract for its type (in `scripts/entry-contracts.mjs`) and refuses one that does not meet it, naming the field; fix that field and stage the entry again. If it fails, say what it printed and stop. If `scripts/append-store.mjs` is not in this folder, as when this bundle is installed as a plugin, stop and say the entry cannot be added safely here. Do not write the file another way.
 
 ### Shape of Launch history
@@ -51,7 +51,7 @@ Update these when the job is done.
   "pending": "gate-decision: [\"conditions\"] when the decider said go with conditions and gave none yet; otherwise []",
   "clarifies": "clarification: { gate, revision } of the gate decision whose conditions it adds; otherwise null",
   "waivers": "[{ item, reason }], or []",
-  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of launch-calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
+  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
 }
 ```
 
@@ -79,13 +79,17 @@ Update these when the job is done.
   "pending": "gate-decision: [\"conditions\"] when the decider said go with conditions and gave none yet; otherwise []",
   "clarifies": "clarification: { gate, revision } of the gate decision whose conditions it adds; otherwise null",
   "waivers": "[{ item, reason }], or []",
-  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of launch-calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
+  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
 }
 ```
 
 
 ## Output
 Rows in the launch tracker, the approval in launch history, and a proposed cadence for the launch team and the steering committee.
+
+
+## Save it
+Write the output to `launches/<launch>/cadence.md` in this folder. Fill each `<...>` from this run. The next step, and a later session, read it there, so it is not finished while it is only in this chat.
 
 
 ## Then
@@ -98,6 +102,11 @@ The tracker matches the approved plan.
 
 ## Never
 - Publish. Skip a person gate.
+
+
+## Systems on this step
+- `Launch tracker` columns follow `templates/tracker.csv` in this order. Launch (string); Task ID (string); Task (string); Status (enum: Not started, In progress, Done, Waived); Forecast (date); Last update (date); Last updated owner (string).
+- `Playbook` template is `templates/playbook.md` (see `setup/systems.json`).
 
 
 ## Rules

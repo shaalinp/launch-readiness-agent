@@ -34,7 +34,7 @@ Validated weekly status, what was sent, gate decisions, slip and date decisions,
   "pending": "gate-decision: [\"conditions\"] when the decider said go with conditions and gave none yet; otherwise []",
   "clarifies": "clarification: { gate, revision } of the gate decision whose conditions it adds; otherwise null",
   "waivers": "[{ item, reason }], or []",
-  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of launch-calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
+  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
 }
 ```
 
@@ -42,7 +42,7 @@ Validated weekly status, what was sent, gate decisions, slip and date decisions,
 
 `history/practice-history.jsonl`: a file in this folder
 
-The same entries as Launch history, for a launch whose entry in setup/state.json has mode "practice". Never read or written for a live launch.
+The same entries as Launch history, for a launch whose entry in setup/launches.json has mode "practice". Never read or written for a live launch.
 
 - Written by: Load the approved plan into the tracker, once, Record the validated week, Record the gate decision, Update the tracker with the approved dates, Update the playbook from the approved edits
 - Read by: Read the tracker and score risk, each week, Draft the gate packet, before a readiness review, Compile the retro and draft playbook edits, after general availability
@@ -69,7 +69,7 @@ The same entries as Launch history, for a launch whose entry in setup/state.json
   "pending": "gate-decision: [\"conditions\"] when the decider said go with conditions and gave none yet; otherwise []",
   "clarifies": "clarification: { gate, revision } of the gate decision whose conditions it adds; otherwise null",
   "waivers": "[{ item, reason }], or []",
-  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of launch-calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
+  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
 }
 ```
 

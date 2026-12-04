@@ -1,12 +1,12 @@
 // Shared code for the live write gate: the policy file, transactions, the
 // tracker CSV, and Sheets ranges. Used by stage-write.mjs, tracker-write.mjs,
-// reconcile.mjs, set-mode.mjs, bind-system.mjs, and the guard-tracker hook.
+// reconcile.mjs, set-mode.mjs, bind-system.mjs, intake.mjs, and the guard-tracker hook.
 // Claude's file tools are denied on this file (CLAUDE.md, "Live writes").
 //
 // The gate's job: a live launch's tracker changes only by one exact,
 // staged change at a time, and never with made-up answers. It is written for an
 // agent following its skills; it does not try to stop one working around it.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
@@ -44,6 +44,7 @@ export const PROTECTED = [
   "scripts/set-mode.mjs",
   "scripts/bind-system.mjs",
   "scripts/launch-calc.mjs",
+  "scripts/calc.mjs",
   ".claude/hooks/guard-tracker.mjs",
 ];
 export const PROTECTED_DIRS = ["runs/txn/"];
@@ -59,6 +60,58 @@ export function fail(message) {
 
 export function readJsonFile(rel) {
   return JSON.parse(readFileSync(abs(rel), "utf8"));
+}
+
+// v0.1.0 kept the setup answers in setup/state.json. This build keeps them in
+// setup/launches.json and leaves setup/state.json alone (a Studio bundle uses
+// that name for something else). An upgraded folder's answers are carried
+// across once, before anything reads them, so no question is asked again.
+export const SETUP_ANSWERS_PATH = "setup/launches.json";
+export const V010_SETUP_PATH = "setup/state.json";
+
+/** v0.1.0's shape: version 1 and a launches object of launch entries, and
+ *  nothing of the Studio's own (a "resolved" list). */
+export function isV010Setup(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (value.version !== 1 || "resolved" in value) return false;
+  const launches = value.launches;
+  if (!launches || typeof launches !== "object" || Array.isArray(launches)) return false;
+  const names = Object.keys(launches);
+  return names.length > 0 && names.every((n) => LAUNCH_RE.test(n) && launches[n] && typeof launches[n] === "object" && !Array.isArray(launches[n]));
+}
+
+/** Copies a v0.1.0 setup/state.json to setup/launches.json, byte for byte,
+ *  when setup/launches.json does not exist. Never overwrites it (the copy is
+ *  linked into place, which fails if the file appeared meanwhile) and never
+ *  changes setup/state.json. Returns the one line to tell the person, or null
+ *  when there was nothing to carry over. */
+export function carryOverSetup() {
+  if (existsSync(abs(SETUP_ANSWERS_PATH)) || !existsSync(abs(V010_SETUP_PATH))) return null;
+  let text;
+  let value;
+  try {
+    text = readFileSync(abs(V010_SETUP_PATH), "utf8");
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isV010Setup(value)) return null;
+  const target = abs(SETUP_ANSWERS_PATH);
+  const tmp = `${target}.tmp-${process.pid}-${randomBytes(3).toString("hex")}`;
+  writeFileSync(tmp, text);
+  try {
+    linkSync(tmp, target);
+  } catch (err) {
+    if (err.code === "EEXIST") return null;
+    throw err;
+  } finally {
+    unlinkSync(tmp);
+  }
+  const names = Object.keys(value.launches);
+  const missing = names
+    .map((n) => (typeof value.launches[n].intake === "string" && value.launches[n].intake ? value.launches[n].intake : `launches/${n}/intake.md`))
+    .filter((p) => !existsSync(abs(p)));
+  return `Setup: carried your v0.1.0 setup answers (${names.join(", ")}) from ${V010_SETUP_PATH} into ${SETUP_ANSWERS_PATH}, so nothing already answered is asked again; ${V010_SETUP_PATH} is unchanged.${missing.length ? ` Not here yet: ${missing.join(", ")}. Copy your launches/ folder across from the old copy.` : ""}`;
 }
 
 /** Written whole under a private name, then renamed into place. */

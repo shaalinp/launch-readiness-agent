@@ -122,13 +122,13 @@ async function guard() {
   if (typeof command === "string") {
     const cmd = command.trim();
     // The gate's own commands, alone and with plain arguments.
-    if (/^node scripts\/(stage-write|tracker-write|reconcile|set-mode|bind-system|launch-calc)\.mjs( [A-Za-z0-9_.:/?=&%#@+,-]+)*$/.test(cmd)) allow();
-    // A calculator call followed only by read-only filters (| head, | jq ., ; echo) only reads.
+    if (/^node scripts\/(stage-write|tracker-write|reconcile|set-mode|bind-system|launch-calc|calc)\.mjs( [A-Za-z0-9_.:/?=&%#@+,-]+)*$/.test(cmd)) allow();
+    // A calculator call (calc.mjs, or launch-calc.mjs, the same launch calculator) followed only by read-only filters (| head, | jq ., ; echo) only reads.
     // "2>&1" just before a pipe sends errors down the pipe too; any other < > ` $ does not pass.
     const piped = cmd.replace(/\s+2>&1(?=\s*\|)/g, "");
     {
       const parts = piped.split(/\s*(?:\|\||&&|\||;)\s*/);
-      const calc = /^node scripts\/launch-calc\.mjs( [A-Za-z0-9_.:/?=&%#@+,-]+)*$/;
+      const calc = /^node scripts\/(?:launch-)?calc\.mjs( [A-Za-z0-9_.:/?=&%#@+,-]+)*$/;
       const reader = /^(head|tail|jq|wc|sort|uniq|grep|echo)( [A-Za-z0-9_.:/?=&%#@+,'"\[\]{}* -]*)?$/;
       if (parts.length > 1 && !/[<>`$]/.test(piped) && parts.every((p) => calc.test(p) || reader.test(p)) && parts.some((p) => calc.test(p))) allow();
     }

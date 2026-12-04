@@ -6,6 +6,8 @@
       "Bash(node evals/score.mjs *)",
       "Bash(node scripts/append-store.mjs launch-history)",
       "Bash(node scripts/append-store.mjs practice-history)",
+      "Bash(node scripts/set-system.mjs *)",
+      "Bash(node scripts/calc.mjs *)",
       "Skill(first-run)",
       "Skill(compile-the-retro-and-draft-playbook-edits-after--draft-retro)",
       "Skill(draft-nudges-the-escalation-and-the-weekly-repor--draft-followups)",
@@ -19,12 +21,13 @@
       "Skill(set-up-the-launch-plan-once--build-plan)",
       "Skill(update-the-playbook-from-the-approved-edits--update-playbook)",
       "Skill(update-the-tracker-with-the-approved-dates--update-tracker)",
-      "Edit(./setup/state.json)",
+      "Edit(./setup/launches.json)",
       "Edit(./launches/**)",
       "Edit(./practice/**)",
       "Edit(./history/*.jsonl.next/**)",
       "Bash(node scripts/intake.mjs set *)",
       "Bash(node scripts/intake.mjs get *)",
+      "Bash(node scripts/intake.mjs carry-over)",
       "Bash(mkdir -p launches/*)",
       "Bash(mkdir -p practice/*)",
       "Bash(node scripts/stage-write.mjs *)",
@@ -50,6 +53,14 @@
       "Write(./runs/log.jsonl)",
       "Edit(./runs/.state/**)",
       "Write(./runs/.state/**)",
+      "Edit(./setup/readiness.json)",
+      "Write(./setup/readiness.json)",
+      "Edit(./setup/state.json)",
+      "Write(./setup/state.json)",
+      "Edit(./scripts/set-system.mjs)",
+      "Write(./scripts/set-system.mjs)",
+      "Edit(./scripts/calc.mjs)",
+      "Write(./scripts/calc.mjs)",
       "Edit(./setup/policy.json)",
       "Write(./setup/policy.json)",
       "Edit(./runs/txn/**)",
@@ -140,6 +151,15 @@
           {
             "type": "command",
             "command": "[ -r \"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"/.claude/hooks/node-path.sh ] && . \"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"/.claude/hooks/node-path.sh; command -v node >/dev/null 2>&1 && node -e 'process.exit(+process.versions.node.split(\".\")[0] < 18 ? 1 : 0)' 2>/dev/null || { echo 'Node.js is not installed, so the safeguards in this folder cannot run. The tools they guard stay blocked until it is. Install Node.js LTS, then fully quit and reopen the app (README.md, the Node.js step).' >&2; exit 2; }; node \"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"/.claude/hooks/guard-append.mjs"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -r \"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"/.claude/hooks/node-path.sh ] && . \"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"/.claude/hooks/node-path.sh; command -v node >/dev/null 2>&1 && node -e 'process.exit(+process.versions.node.split(\".\")[0] < 18 ? 1 : 0)' 2>/dev/null || { echo 'Node.js is not installed, so the safeguards in this folder cannot run. The tools they guard stay blocked until it is. Install Node.js LTS, then fully quit and reopen the app (README.md, the Node.js step).' >&2; exit 2; }; node \"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"/.claude/hooks/guard-handoff.mjs"
           }
         ]
       },

@@ -45,7 +45,7 @@
       "expect": [
         "T04 is red because its Forecast is 4 days after Due, and the draft does not call it late yet",
         "T02 is amber (due today and not started), not red and not late",
-        "The scores, reasons, and day counts match `launch-calc.mjs score` for rules-v1.json and as-of 2026-11-16"
+        "The scores, reasons, and day counts match `calc.mjs score` for rules-v1.json and as-of 2026-11-16"
       ],
       "enforced": false
     }

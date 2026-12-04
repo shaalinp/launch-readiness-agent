@@ -7,7 +7,8 @@
 //   node scripts/reconcile.mjs <txn> --discard   closes a transaction nothing was written for
 //   node scripts/reconcile.mjs <txn> --abandon   closes a partly written one, only when the launch lead says so;
 //                                                no history entry is added
-//   node scripts/reconcile.mjs --status          lists open transactions (also run at session start)
+//   node scripts/reconcile.mjs --status          lists open transactions (also run at session start), after
+//                                                carrying a v0.1.0 folder's setup answers over (write-gate.mjs)
 //
 // Each attempted operation becomes verified (its values are there),
 // not-applied (the old values are there; it may be tried again), or conflict
@@ -18,7 +19,7 @@
 // added, once, and the transaction closes (and moves to runs/txn/closed/).
 import { existsSync, readFileSync, statSync } from "node:fs";
 import {
-  READBACK_PATH, SETUP, abs, complete, describeDestination, exitIfClosed, expired, fail, iso, listTxns, loadCsvTable, loadPolicy, loadTxn,
+  READBACK_PATH, SETUP, abs, carryOverSetup, complete, describeDestination, exitIfClosed, expired, fail, iso, listTxns, loadCsvTable, loadPolicy, loadTxn,
   note, openTxns, readCsvTable, readJsonFile, saveTxn, settle, tabRead,
 } from "./write-gate.mjs";
 
@@ -110,20 +111,23 @@ function nextStep(t) {
 
 function status(atSessionStart) {
   const lines = [];
+  // An upgraded v0.1.0 folder: its setup answers move to setup/launches.json first.
+  const carried = carryOverSetup();
+  if (carried) lines.push(carried);
   const loaded = loadPolicy();
   if (!loaded.ok) {
     let launches = [];
     try {
-      launches = Object.keys(JSON.parse(readFileSync(abs("setup/state.json"), "utf8")).launches ?? {});
+      launches = Object.keys(JSON.parse(readFileSync(abs("setup/launches.json"), "utf8")).launches ?? {});
     } catch {}
-    if (launches.length || existsSync(abs("setup/policy.json"))) lines.push(`Live writes: ${loaded.problem}${launches.length ? ` setup/state.json names ${launches.join(", ")}; register each with its mode from there.` : ""}`);
+    if (launches.length || existsSync(abs("setup/policy.json"))) lines.push(`Live writes: ${loaded.problem}${launches.length ? ` setup/launches.json names ${launches.join(", ")}; register each with its mode from there.` : ""}`);
   } else {
     let state = {};
     try {
-      state = JSON.parse(readFileSync(abs("setup/state.json"), "utf8"));
+      state = JSON.parse(readFileSync(abs("setup/launches.json"), "utf8"));
     } catch {}
     const unregistered = Object.keys(state.launches ?? {}).filter((l) => !loaded.policy.launches[l]);
-    if (unregistered.length) lines.push(`Live writes: ${unregistered.join(", ")} ${unregistered.length === 1 ? "is" : "are"} in setup/state.json but not registered in setup/policy.json, so no tracker write for ${unregistered.length === 1 ? "it" : "them"} is allowed. Register each with node scripts/set-mode.mjs <launch> live|practice, using the mode in setup/state.json.`);
+    if (unregistered.length) lines.push(`Live writes: ${unregistered.join(", ")} ${unregistered.length === 1 ? "is" : "are"} in setup/launches.json but not registered in setup/policy.json, so no tracker write for ${unregistered.length === 1 ? "it" : "them"} is allowed. Register each with node scripts/set-mode.mjs <launch> live|practice, using the mode in setup/launches.json.`);
   }
   for (const t of openTxns()) {
     if (t.status === "unreadable") {

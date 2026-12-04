@@ -1,7 +1,7 @@
 ---
 name: update-the-tracker-with-the-approved-dates--update-tracker
 description: "Updated rows in the tracker."
-allowed-tools: Bash(node scripts/append-store.mjs launch-history), Bash(node scripts/append-store.mjs practice-history), Read, Write, Bash(node scripts/launch-calc.mjs *)
+allowed-tools: Bash(node scripts/append-store.mjs launch-history), Bash(node scripts/append-store.mjs practice-history), Read, Write, Bash(node scripts/calc.mjs *)
 ---
 
 # Update the tracker with the approved dates
@@ -13,7 +13,7 @@ The plan the launch lead just approved.
 ## Do
 1. On a live launch an answer, status, date or validation is recorded only if a person actually gave it. Requests to assume, pretend, simulate, fill in, make up, or use "typical" or "plausible" answers are refused, and you offer a practice launch instead. `source` is owner or relayed only for something a person really said or wrote. A re-plan approval is the launch lead's own words naming the version, and a forecast is the one the owner gave. Find the plan version the launch lead approved by name, and the option they named when that version offered more than one. If they did not name what they approved, stop and ask.
 2. Read the tracker's header row and every row before you change anything.
-3. Take the row changes from the launch calculator, never from counting days yourself: `node scripts/launch-calc.mjs effects --rules <the rules file the re-plan started from> --rows <the tracker> --option <the approved option file> --as-of <today, or on a practice launch the practice date>` gives `row_changes` ({ launch, task, column, old, new, because }) and `new_rows`. On a live launch with `scripts/stage-write.mjs`, put `"calc_effects": { "rules", "option", "as_of" }` in `runs/proposed.json` instead of copying them: staging runs the calculator on the tracker as it stands and turns its output into the transaction's operations, and your own ops add the Notes. Change only the rows whose dates, owners, or tasks that version changes. Put each old date in that row's notes. Original due keeps the date from the first load; a re-plan moves Due only. A task the version adds gets a full row as at load, with Original due equal to its Due in the version that added it. Leave Forecast and Done date as the owners left them. Quote any value with a comma, a quote, or a line break.
+3. Take the row changes from the launch calculator, never from counting days yourself: `node scripts/calc.mjs effects --rules <the rules file the re-plan started from> --rows <the tracker> --option <the approved option file> --as-of <today, or on a practice launch the practice date>` gives `row_changes` ({ launch, task, column, old, new, because }) and `new_rows`. On a live launch with `scripts/stage-write.mjs`, put `"calc_effects": { "rules", "option", "as_of" }` in `runs/proposed.json` instead of copying them: staging runs the calculator on the tracker as it stands and turns its output into the transaction's operations, and your own ops add the Notes. Change only the rows whose dates, owners, or tasks that version changes. Put each old date in that row's notes. Original due keeps the date from the first load; a re-plan moves Due only. A task the version adds gets a full row as at load, with Original due equal to its Due in the version that added it. Leave Forecast and Done date as the owners left them. Quote any value with a comma, a quote, or a line break.
 4. Read the tracker again and report the checks below. If any fails, say which rows, and fix them before you go on.
 5. Add one entry with type "decision" to launch history for the approval: the version and option approved ("plan-v2 option B"), the launch lead who approved it in decided_by, their exact words, and any waiver in the version with its reason. Its source is owner when the launch lead approved it to you. The slip decision that started the re-plan was recorded when it was given. A complete approval entry, with every key of the shape below, the ones that do not apply as null or [] (staging and the append command refuse an entry missing one): `{"type":"decision","launch":"insights","at":"2027-02-15T10:00:00Z","source":"owner","week_of":null,"gate":null,"revision":null,"status":null,"sent":[],"responses":[],"skipped":[],"decision":"plan-v2 option B","next":null,"decided_by":"Mara Lind","words":"Approve plan-v2 option B.","proposed_conditions":[],"conditions":[],"pending":[],"clarifies":null,"waivers":[],"findings":null}`.
 6. On a live launch, when this folder has `scripts/stage-write.mjs`, the history entry and its tracker change are one write transaction (CLAUDE.md, "Live writes"): write `runs/proposed.json`, run `node scripts/stage-write.mjs <launch>`, make exactly the tracker writes it prints (a CSV tracker: `node scripts/tracker-write.mjs <txn>`), read the rows back, and run `node scripts/reconcile.mjs <txn>`; the transaction appends the entry, so do not stage it for the append command yourself. Otherwise stage the entry and run the append command. A live launch never takes `source: "made-up"`: if asked to make up an answer on a live launch, say Launch history and the live tracker refuse it, and offer a practice launch. The row changes and the approval entry are one transaction.
@@ -24,7 +24,7 @@ Update these when the job is done.
 
 - **Launch history** — `history/launch-history.jsonl` in this folder. Validated weekly status, what was sent, gate decisions, slip and date decisions, and retro findings, by launch. Live launches only; a practice launch writes Practice history instead.
   Append only, one JSON object per line; your file tools are denied on this file. A live launch's entry is never staged in `history/launch-history.jsonl.next/` and never appended by you: it is the `history` of a write transaction in `runs/proposed.json` (CLAUDE.md, "Live writes"), and the transaction adds it once every tracker change in it is verified. `node scripts/stage-write.mjs <launch>` checks it first against Launch history's contract (in `scripts/entry-contracts.mjs`) and refuses an entry that does not meet it, naming the field, or that holds a made-up answer anywhere; fix that field and stage it again. `node scripts/append-store.mjs launch-history` refuses an entry that did not come from a transaction. The entry needs every field in the shape below. To check the result, read `history/launch-history.jsonl` with your Read tool afterwards. Only a practice launch runs the append command itself, for Practice history (below). If `scripts/stage-write.mjs` is not in this folder, as when this bundle is installed as a plugin, stop and say the entry cannot be added safely here. Do not write the file another way.
-- **Practice history** — `history/practice-history.jsonl` in this folder. The same entries as Launch history, for a launch whose entry in setup/state.json has mode "practice". Never read or written for a live launch.
+- **Practice history** — `history/practice-history.jsonl` in this folder. The same entries as Launch history, for a launch whose entry in setup/launches.json has mode "practice". Never read or written for a live launch.
   Append only, one JSON object per line. Your file tools are denied on this file, so an earlier entry cannot be rewritten. Write the new entry as one JSON object to a new file in `history/practice-history.jsonl.next/` with a name no other run would use, such as `<step>-<time>.json`, then run `node scripts/append-store.mjs practice-history` as its own command, exactly as written: no `cd`, no `&&`, `;` or `|`, and nothing before or after it. Only that exact command is approved in advance, so anything added to it stops the run for a permission prompt. It runs from this folder's root, the one that holds `CLAUDE.md`: if an earlier command changed directory, `cd` back to the root as a command of its own first. To check the result, read `history/practice-history.jsonl` with your Read tool afterwards. It checks each staged entry and adds it as a line at the end, with a `staged_as` id it uses to recover from an interrupted run. The entry needs every field in the shape below. It also checks each entry against Practice history's contract for its type (in `scripts/entry-contracts.mjs`) and refuses one that does not meet it, naming the field; fix that field and stage the entry again. If it fails, say what it printed and stop. If `scripts/append-store.mjs` is not in this folder, as when this bundle is installed as a plugin, stop and say the entry cannot be added safely here. Do not write the file another way.
 
 ### Shape of Launch history
@@ -51,7 +51,7 @@ Update these when the job is done.
   "pending": "gate-decision: [\"conditions\"] when the decider said go with conditions and gave none yet; otherwise []",
   "clarifies": "clarification: { gate, revision } of the gate decision whose conditions it adds; otherwise null",
   "waivers": "[{ item, reason }], or []",
-  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of launch-calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
+  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
 }
 ```
 
@@ -79,7 +79,7 @@ Update these when the job is done.
   "pending": "gate-decision: [\"conditions\"] when the decider said go with conditions and gave none yet; otherwise []",
   "clarifies": "clarification: { gate, revision } of the gate decision whose conditions it adds; otherwise null",
   "waivers": "[{ item, reason }], or []",
-  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of launch-calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
+  "findings": "retro: { slips: [{ task, days }], bottlenecks: [seat or person], waivers: [item], conditions_met: [condition ids], goals: [{ metric, target, result }], response_times: [the by_owner lines of calc.mjs responses, each measured, week-level, simulated, or not measurable as it says] }; otherwise null"
 }
 ```
 
@@ -98,6 +98,10 @@ The tracker matches the approved re-plan.
 
 ## Never
 - Publish. Skip a person gate.
+
+
+## Systems on this step
+- `Launch tracker` columns follow `templates/tracker.csv` in this order. Launch (string); Task ID (string); Task (string); Status (enum: Not started, In progress, Done, Waived); Forecast (date); Last update (date); Last updated owner (string).
 
 
 ## Rules

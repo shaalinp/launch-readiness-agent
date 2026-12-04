@@ -15,7 +15,7 @@ There are four separate parts to this, and the claims below don't stretch past t
 
 - **No packages to install.** You need only Node.js. There is no `package.json` and there are no npm packages. Every script imports only Node.js built-in modules and the folder's own files. A test checks this.
 - **No other programs.** The scripts never run a shell command. Where one script runs another, it runs Node itself (`process.execPath`) on a script in this folder. A test checks this.
-- **Your launch data stays out of git.** `.gitignore` keeps `launches/`, `practice/`, `history/`, `runs/`, `setup/state.json`, `setup/policy.json`, `setup/.env` and your deliverables in `launch-folder/` out of git.
+- **Your launch data stays out of git.** `.gitignore` keeps `launches/`, `practice/`, `history/`, `runs/`, `setup/launches.json`, `setup/state.json`, `setup/policy.json`, `setup/.env` and your deliverables in `launch-folder/` out of git.
 
   Three tracked files hold your launch data once you use the agent:
   - `tracker/launch-tracker.csv`
@@ -34,6 +34,7 @@ Claude Code runs these before each tool call when you open this folder directly.
 | `guard-prompt-secrets.mjs` | A message that looks like it contains a key, before Claude sees it |
 | `guard-append.mjs` | Changing or removing past entries in `history/*.jsonl`. Entries are only ever added, through `scripts/append-store.mjs` |
 | `guard-tracker.mjs` | Any change to a live launch's tracker except the one staged and checked change, made through `scripts/stage-write.mjs`. Also stops edits to the scripts that do that checking |
+| `guard-handoff.mjs` | Any edit to `setup/readiness.json` or `setup/state.json`, or to the scripts that record setup answers there (`scripts/set-system.mjs`, and `scripts/resolve-item.mjs` when it ships). Those files change only through those scripts |
 | `no-publish.sh`, `no-undeclared-outbound.mjs` | Connector tools that publish, share, send, reply or forward, and write-like calls to connectors you didn't declare |
 | `run-log*.mjs` | Nothing. They keep `runs/log.jsonl`, a local log of codes only. Nothing reads it but you, and nothing sends it |
 

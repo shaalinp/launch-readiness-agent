@@ -62,7 +62,7 @@ Some of these, such as `launches/`, `history/` and `practice/`, appear only afte
 Claude Code will ask you to trust the folder and to approve writes. That is expected.
 
 - Setup: **set up a launch**, or **set up a practice launch**.
-- Change an intake answer: **set the PM to Ana Ruiz**. It changes the intake and `setup/state.json` together and shows you both.
+- Change an intake answer: **set the PM to Ana Ruiz**. It changes the intake and `setup/launches.json` together and shows you both.
 - Approve the plan: **approve plan-v1**, naming the version.
 - Each week: **score this week**.
 - Validate: tell it what each owner said.

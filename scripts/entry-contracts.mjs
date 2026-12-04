@@ -295,6 +295,22 @@ export const CONTRACTS = {
                 "draft"
               ]
             }
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       },
@@ -333,6 +349,18 @@ export const CONTRACTS = {
           "words": {
             "type": "string",
             "nonEmpty": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         },
         "when": [
@@ -441,6 +469,22 @@ export const CONTRACTS = {
           "words": {
             "type": "string",
             "nonEmpty": true
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       },
@@ -451,6 +495,22 @@ export const CONTRACTS = {
         "fields": {
           "findings": {
             "type": "object"
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       },
@@ -490,6 +550,18 @@ export const CONTRACTS = {
           "words": {
             "type": "string",
             "nonEmpty": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       }
@@ -779,6 +851,22 @@ export const CONTRACTS = {
                 "draft"
               ]
             }
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       },
@@ -817,6 +905,18 @@ export const CONTRACTS = {
           "words": {
             "type": "string",
             "nonEmpty": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         },
         "when": [
@@ -925,6 +1025,22 @@ export const CONTRACTS = {
           "words": {
             "type": "string",
             "nonEmpty": true
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       },
@@ -935,6 +1051,22 @@ export const CONTRACTS = {
         "fields": {
           "findings": {
             "type": "object"
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       },
@@ -974,6 +1106,18 @@ export const CONTRACTS = {
           "words": {
             "type": "string",
             "nonEmpty": true
+          },
+          "validated_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "open_decisions": {
+            "type": "array",
+            "nullable": true
+          },
+          "replies": {
+            "type": "array",
+            "nullable": true
           }
         }
       }
@@ -984,7 +1128,8 @@ export const CONTRACTS = {
 // The top-level keys every entry of each typed store carries (its shape).
 export const FIELDS = {"launch-history":["type","launch","at","source","week_of","gate","revision","status","sent","responses","skipped","decision","next","decided_by","words","proposed_conditions","conditions","pending","clarifies","waivers","findings"],"practice-history":["type","launch","at","source","week_of","gate","revision","status","sent","responses","skipped","decision","next","decided_by","words","proposed_conditions","conditions","pending","clarifies","waivers","findings"]};
 
-export function validateEntry(contract, entry) {
+export function validateEntry(contract, entry, ctxArg) {
+  const ctx = ctxArg || {};
   const problems = [];
   const at = (path) => (path ? path : "the entry");
   const kind = (v) => (v === null ? "null" : Array.isArray(v) ? "a list" : typeof v === "object" ? "an object" : typeof v === "string" ? "text" : typeof v);
@@ -1108,7 +1253,9 @@ export function validateEntry(contract, entry) {
   }
   if (!contract) return problems;
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) return ["the entry is not one JSON object"];
+  const policyMode = ctx.mode === "practice" ? "practice" : "live";
   for (const r of contract.refuse ?? []) {
+    if (r.when?.mode && r.when.mode !== policyMode) continue;
     const hits = [];
     const walk = (v, path, depth) => {
       if (v === null || typeof v !== "object") return;
@@ -1119,13 +1266,45 @@ export function validateEntry(contract, entry) {
     walk(entry, "", 0);
     if (hits.length) problems.push(`${hits.join(", ")} ${hits.length === 1 ? "is" : "are"} ${r.values.map((x) => JSON.stringify(x)).join(" or ")}: ${r.why}`);
   }
-  if (contract.common) check({ ...contract.common, type: "object" }, entry, "");
-  if (contract.types) {
-    const tf = contract.typeField ?? "type";
-    const t = entry[tf];
-    const rule = typeof t === "string" ? contract.types[t] : undefined;
-    if (!rule) problems.push(`${tf} is ${JSON.stringify(t)}; it must be one of ${Object.keys(contract.types).map((x) => JSON.stringify(x)).join(", ")}`);
-    else check({ ...rule, type: "object" }, entry, "");
+  const legacyKeys = Array.isArray(ctx.legacyKeys) ? ctx.legacyKeys : [];
+  const authoredTypes = Boolean(ctx.authoredTypes);
+  const types = contract.types;
+  const hasTypes = types && Object.keys(types).length > 0;
+  const tf = contract.typeField ?? "type";
+  const t = entry[tf];
+  const missingType = t === undefined || t === null || t === "";
+  const listed = hasTypes && typeof t === "string" ? types[t] : undefined;
+  if (listed) {
+    if (contract.common) check({ ...contract.common, type: "object" }, entry, "");
+    check({ ...listed, type: "object" }, entry, "");
+    return [...new Set(problems)];
+  }
+  if (hasTypes && !missingType) {
+    problems.push(`${tf} is ${JSON.stringify(t)}; it must be one of ${Object.keys(types).map((x) => JSON.stringify(x)).join(", ")}`);
+    return [...new Set(problems)];
+  }
+  if (hasTypes && missingType && legacyKeys.length) {
+    for (const key of legacyKeys) if (!(key in entry)) problems.push(`${key} is missing`);
+    if (contract.common) check({ ...contract.common, type: "object" }, entry, "");
+    return [...new Set(problems)];
+  }
+  if (hasTypes && missingType && !legacyKeys.length && authoredTypes) {
+    problems.push(`${tf} is missing; it must be one of ${Object.keys(types).map((x) => JSON.stringify(x)).join(", ")}`);
+    return [...new Set(problems)];
+  }
+  if (!hasTypes && legacyKeys.length) {
+    for (const key of legacyKeys) if (!(key in entry)) problems.push(`${key} is missing`);
+    if (contract.common) check({ ...contract.common, type: "object" }, entry, "");
+    return [...new Set(problems)];
+  }
+  if (!hasTypes) {
+    for (const key of legacyKeys) if (!(key in entry)) problems.push(`${key} is missing`);
+    if (contract.common) check({ ...contract.common, type: "object" }, entry, "");
+    return [...new Set(problems)];
+  }
+  if (hasTypes && missingType && !legacyKeys.length && !authoredTypes) {
+    if (contract.common) check({ ...contract.common, type: "object" }, entry, "");
+    return [...new Set(problems)];
   }
   return [...new Set(problems)];
 }

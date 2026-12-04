@@ -14,6 +14,7 @@ if (typeof command === "string") {
   const cmd = command.trim();
   const lower = cmd.toLowerCase();
   if (/^node scripts\/launch-calc\.mjs( [A-Za-z0-9_.:\/=,-]+)*$/.test(cmd)) process.exit(0);
+  if (/^node scripts\/calc\.mjs( [A-Za-z0-9_.:\/=,-]+)*$/.test(cmd)) process.exit(0);
   const writes = /(\d?>(?!&\d|\/dev\/null)|\btee\b|\bsed\s+(-[a-z]*i|--in-place)|\bperl\s+-[a-z]*i|\brm\b|\bmv\b|\bcp\b|\bdd\b|\btruncate\b|\bchmod\b|\bgit\s+(checkout|restore|clean)\b|\bpython3?\b|\bnode\b)/;
   if ((lower.includes("append-store.mjs") || lower.includes("entry-contracts.mjs")) && !appendCommands.includes(cmd) && writes.test(lower)) {
     console.error(`Run the append command on its own, exactly as allowed: ${appendCommands.join(" or ")}. Do not chain it, wrap it, or pass it anything else.`);

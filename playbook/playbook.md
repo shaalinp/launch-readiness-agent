@@ -90,7 +90,7 @@ Rules:
 
 ## Risk scoring rules
 
-Each open task is scored every week. The agent does not score by hand: at plan time it turns this playbook into the launch's rules file, `launches/<launch>/rules-v<n>.json`, which the launch lead confirms with the plan, and `scripts/launch-calc.mjs` scores from it. A rule here that the rules file cannot express is listed in it as unsupported and is not applied until someone says how.
+Each open task is scored every week. The agent does not score by hand: at plan time it turns this playbook into the launch's rules file, `launches/<launch>/rules-v<n>.json`, which the launch lead confirms with the plan, and `scripts/calc.mjs` scores from it. A rule here that the rules file cannot express is listed in it as unsupported and is not applied until someone says how.
 
 Precedence: the approved Due is the commitment. A Forecast is the owner's evidence of an expected miss, not a new commitment. Overdue is always counted from Due, whatever the Forecast, and a task on its due date is not overdue yet.
 

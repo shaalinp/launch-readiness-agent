@@ -1,0 +1,18 @@
+{
+  "systems": {
+    "sys-tracker": {
+      "status": "located",
+      "template": "templates/tracker.csv",
+      "location": "tracker/launch-tracker.csv"
+    },
+    "sys-folder": {
+      "status": "located",
+      "location": "launch-folder/"
+    },
+    "sys-playbook": {
+      "status": "located",
+      "template": "templates/playbook.md",
+      "location": "playbook/playbook.md"
+    }
+  }
+}

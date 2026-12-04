@@ -22,7 +22,7 @@ export function copy() {
       const rel = relative(ROOT, src);
       if (!rel) return true;
       if (SKIP.has(rel.split(sep)[0])) return false;
-      return !["setup/state.json", "setup/policy.json", "setup/.env"].includes(rel.split(sep).join("/"));
+      return !["setup/launches.json", "setup/state.json", "setup/policy.json", "setup/.env"].includes(rel.split(sep).join("/"));
     },
   });
   return dir;

@@ -14,11 +14,11 @@ The checklist, evidence in the shared folder, and the latest validated week.
 Read these before starting. They are the record of what has already happened.
 
 - **Launch history** — `history/launch-history.jsonl` in this folder. Validated weekly status, what was sent, gate decisions, slip and date decisions, and retro findings, by launch. Live launches only; a practice launch writes Practice history instead.
-- **Practice history** — `history/practice-history.jsonl` in this folder. The same entries as Launch history, for a launch whose entry in setup/state.json has mode "practice". Never read or written for a live launch.
+- **Practice history** — `history/practice-history.jsonl` in this folder. The same entries as Launch history, for a launch whose entry in setup/launches.json has mode "practice". Never read or written for a live launch.
 
 
 ## Do
-1. Read what must be true to pass this gate from the playbook. If the gate definitions are missing, draft defaults for the team to adjust, and mark each one default.
+1. Read what must be true to pass this gate from the playbook. If the playbook does not say what must be true for this gate, say so and stop: the launch lead adds it to the playbook. Do not write the conditions yourself.
 2. Mark each checklist item complete, missing, or waived, with a link to its evidence in the shared launch folder. An item with no evidence is not complete.
 3. On a practice jump that stops at this gate (CLAUDE.md, "Practice weeks and jumps"), the gate week is scored and packeted with no week entry: state the last validated week the risks come from, and that the weeks after it were not observed. List the open risks from the latest validated week in launch history, then check each one against the latest approved plan version: a risk that a later re-plan absorbed (its dates moved and no rule is broken now) is listed as closed by that version, not as open.
 4. Recommend go, go with conditions, or no-go, and say why. For go with conditions, propose each condition with an owner and a due date. The recommendation is not a decision.
@@ -43,6 +43,10 @@ The packet is ready for the approver named by the tier.
 
 ## Never
 - Publish. Skip a person gate.
+
+
+## Systems on this step
+- `Playbook` template is `templates/playbook.md` (see `setup/systems.json`).
 
 
 ## Rules

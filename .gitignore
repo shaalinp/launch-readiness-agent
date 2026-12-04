@@ -13,6 +13,7 @@ launches/
 practice/
 history/
 runs/
+setup/launches.json
 setup/state.json
 setup/policy.json
 launch-folder/*

@@ -3,24 +3,30 @@
 //
 //   node scripts/intake.mjs set <launch> <field> <value> [<field> <value> ...]
 //   node scripts/intake.mjs get <launch> [<field>]
+//   node scripts/intake.mjs carry-over
+//
+// carry-over moves an upgraded v0.1.0 folder's setup answers from
+// setup/state.json to setup/launches.json, once, when setup/launches.json does
+// not exist yet (write-gate.mjs, carryOverSetup). set and get do it first too.
 //
 // <field> is a key from the list below (pm, ea, exec-sponsor, ...) or the intake
 // row's name ("Exec sponsor"). It updates the row that already exists in
 // launches/<launch>/intake.md and the matching value in the launch's entry in
-// setup/state.json, and refuses an unknown launch, an unknown field, a row the
+// setup/launches.json, and refuses an unknown launch, an unknown field, a row the
 // intake does not have, or a value that would break the table. It never adds a
 // row and never touches another launch. It needs no packages.
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { carryOverSetup } from "./write-gate.mjs";
 
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
 
-const STATE = "setup/state.json";
+const STATE = "setup/launches.json";
 const MAX_VALUE = 500;
 const MAX_PAIRS = 40;
 
-// key: [intake row names (first is the template's), setup/state.json path or null, kind]
+// key: [intake row names (first is the template's), setup/launches.json path or null, kind]
 // A null path is kept in the intake only.
 const FIELDS = {
   product: [["Product name"], ["product"], "text"],
@@ -67,7 +73,7 @@ const fail = (message) => {
   process.exit(1);
 };
 
-const usage = "Usage: node scripts/intake.mjs set <launch> <field> <value> [<field> <value> ...]\n       node scripts/intake.mjs get <launch> [<field>]\nFields: " + Object.keys(FIELDS).join(", ");
+const usage = "Usage: node scripts/intake.mjs set <launch> <field> <value> [<field> <value> ...]\n       node scripts/intake.mjs get <launch> [<field>]\n       node scripts/intake.mjs carry-over\nFields: " + Object.keys(FIELDS).join(", ");
 
 function fieldKey(name) {
   const wanted = name.trim().toLowerCase();
@@ -178,7 +184,15 @@ function print({ path, out }) {
 }
 
 const [command, launch, ...rest] = process.argv.slice(2);
+if (command === "carry-over") {
+  if (launch !== undefined) fail(usage);
+  const carried = carryOverSetup();
+  console.log(carried ?? (existsSync(STATE) ? `${STATE} is already here; nothing was carried over.` : `No v0.1.0 setup answers to carry over; ${STATE} does not exist yet.`));
+  process.exit(0);
+}
 if (command !== "set" && command !== "get") fail(usage);
+const carried = carryOverSetup();
+if (carried) console.log(carried);
 if (!launch || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(launch)) fail(`Give the launch short name (lowercase letters, digits and hyphens). ${usage}`);
 const state = readState();
 const known = Object.keys(state.launches ?? {});
