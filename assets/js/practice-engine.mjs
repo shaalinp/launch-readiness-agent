@@ -3,7 +3,7 @@
 //
 // Every score, colour, reason and "is this date realistic" verdict comes from
 // the agent's own calculator (calc-lib.mjs, copied at build time from the
-// Studio commit the pinned release was built from). This file only does two
+// release this site points to). This file only does two
 // things: it turns the visitor's choices into tracker rows, and it hands the
 // rows to score() and effects(). It never decides a colour itself.
 import * as L from "./calc-lib.mjs";
