@@ -105,4 +105,4 @@ By default the tracker is a CSV file and the launch folder is a folder, both in 
 
 Edit `playbook/playbook.md`. Keep its section names; the agent looks for them. After each launch the agent proposes edits from the retro, and writes back only the ones you accept.
 
-Built with Agent Studio. To work with Shaalin on an agent for your own team, see https://industrygtm.com.
+Built by Shaalin Parekh. To work with Shaalin on an agent for your own team, see https://industrygtm.com.

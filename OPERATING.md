@@ -244,17 +244,17 @@ Hook .claude/hooks/no-undeclared-outbound.mjs reads connections.json when this f
 The hooks run on Node. Without it, every tool a hook guards is blocked and each message says why; install Node.js LTS, then fully quit and reopen the app
 
 Asked for (a check can fail):
-- Set up the launch plan, once: 4 checks, in evals/set-up-the-launch-plan-once--build-plan.cases.json
-- Load the approved plan into the tracker, once: 4 checks (2 enforced), in evals/load-the-approved-plan-into-the-tracker-once--load-tracker.cases.json
-- Read the tracker and score risk, each week: 5 checks, in evals/read-the-tracker-and-score-risk-each-week--score-week.cases.json
-- Draft nudges, the escalation, and the weekly report: 6 checks, in evals/draft-nudges-the-escalation-and-the-weekly-repor--draft-followups.cases.json
-- Record the validated week: 8 checks, in evals/record-the-validated-week--record-week.cases.json
-- Draft the gate packet, before a readiness review: 3 checks, in evals/draft-the-gate-packet-before-a-readiness-review--draft-packet.cases.json
-- Record the gate decision: 8 checks, in evals/record-the-gate-decision--record-decision.cases.json
-- Recalculate dates when a date, scope, or no-go moves the launch: 5 checks, in evals/recalculate-dates-when-a-date-scope-or-no-go-mov--draft-replan.cases.json
-- Update the tracker with the approved dates: 3 checks (2 enforced), in evals/update-the-tracker-with-the-approved-dates--update-tracker.cases.json
-- Compile the retro and draft playbook edits, after general availability: 6 checks, in evals/compile-the-retro-and-draft-playbook-edits-after--draft-retro.cases.json
-- Update the playbook from the approved edits: 4 checks, in evals/update-the-playbook-from-the-approved-edits--update-playbook.cases.json
+- Set up the launch plan, once: 4 checks, in evals/build-plan.cases.json
+- Load the approved plan into the tracker, once: 4 checks (2 enforced), in evals/load-tracker.cases.json
+- Read the tracker and score risk, each week: 5 checks, in evals/score-week.cases.json
+- Draft nudges, the escalation, and the weekly report: 6 checks, in evals/draft-followups.cases.json
+- Record the validated week: 8 checks, in evals/record-week.cases.json
+- Draft the gate packet, before a readiness review: 3 checks, in evals/draft-packet.cases.json
+- Record the gate decision: 8 checks, in evals/record-decision.cases.json
+- Recalculate dates when a date, scope, or no-go moves the launch: 5 checks, in evals/draft-replan.cases.json
+- Update the tracker with the approved dates: 3 checks (2 enforced), in evals/update-tracker.cases.json
+- Compile the retro and draft playbook edits, after general availability: 6 checks, in evals/draft-retro.cases.json
+- Update the playbook from the approved edits: 4 checks, in evals/update-playbook.cases.json
 - First run: 3 checks, reported in the chat and the run log. They have no cases file, so `node evals/score.mjs` neither scores them nor lists them as not scored.
 
 What not to expect:

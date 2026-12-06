@@ -3,12 +3,12 @@
 // One command per computation. An unsupported declaration is refused, never approximated.
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-const STUDIO_RULES = {"anchors":[{"id":"week-monday","kind":"date-input","weekday":"Mon"},{"id":"EA","kind":"date-input"},{"id":"GA","kind":"date-input"},{"id":"plan-approval","kind":"date-input"}],"calendars":[{"id":"us-workdays","kind":"working-days","weekend":["Sat","Sun"],"holidaySet":"us-federal","observed":"weekend-shift","dueOnNonWorkingDay":"previous-working-day"}],"offsets":[{"id":"week-window","kind":"anchor-offset","anchor":"week-monday","offset":7,"unit":"calendar","calendar":"us-workdays"},{"id":"followup-window","kind":"anchor-offset","anchor":"week-monday","offset":14,"unit":"calendar","calendar":"us-workdays"}],"baselines":[{"id":"original-due","kind":"immutable-first","of":"due"}],"exceptions":[{"id":"date-exception","kind":"scoped-expiry","target":"due","effect":"date-override","expires":{"anchor":"EA"}}],"options":[{"id":"absorb-slip","kind":"offset-effect","offsets":[{"offset":"week-window","delta":0}]}],"revisions":[{"id":"week-revision","kind":"chain","of":"original-due"}],"predicates":[{"id":"overdue","kind":"compare","op":"after","left":"as-of","right":"due","risk":"red","precedence":1},{"id":"forecast-after-due","kind":"compare","op":"after","left":"forecast","right":"due","risk":"red","precedence":2},{"id":"due-soon-not-started","kind":"compare","op":"within-days","left":"due","right":"as-of","days":7,"risk":"amber","precedence":3},{"id":"stale","kind":"compare","op":"exceeds","left":"days-since-update","right":14,"risk":"amber","precedence":4}],"computations":[{"id":"score","kind":"launch-score","output":"risk","from":["overdue","forecast-after-due","due-soon-not-started","stale"],"inputs":[{"name":"rules","flag":"rules"},{"name":"rows","flag":"rows"},{"name":"as-of","flag":"as-of"},{"name":"last-score","flag":"last-score","optional":true}]},{"id":"window","kind":"window","output":"window","from":["week-monday","us-workdays","week-window"],"inputs":[{"name":"as-of","flag":"as-of"}]},{"id":"followups","kind":"window","output":"window","from":["week-monday","us-workdays","followup-window"],"inputs":[{"name":"as-of","flag":"as-of"}]},{"id":"dues","kind":"launch-dues","from":["EA","GA","plan-approval","us-workdays"]},{"id":"slips","kind":"launch-slips","from":["original-due"]},{"id":"effects","kind":"launch-effects","from":["absorb-slip"]},{"id":"revisions","kind":"launch-revisions","from":["week-revision"]},{"id":"gates-between","kind":"launch-gates","from":["EA","GA"]},{"id":"responses","kind":"launch-responses","from":[]},{"id":"holidays","kind":"launch-holidays","from":["us-workdays"]},{"id":"draft-rules","kind":"launch-draft-rules","from":[]},{"id":"validate-rules","kind":"launch-validate","from":[]},{"id":"set-anchor","kind":"launch-set-anchor","from":["plan-approval"]}],"unsupported":[]};
+const DECLARED_RULES = {"anchors":[{"id":"week-monday","kind":"date-input","weekday":"Mon"},{"id":"EA","kind":"date-input"},{"id":"GA","kind":"date-input"},{"id":"plan-approval","kind":"date-input"}],"calendars":[{"id":"us-workdays","kind":"working-days","weekend":["Sat","Sun"],"holidaySet":"us-federal","observed":"weekend-shift","dueOnNonWorkingDay":"previous-working-day"}],"offsets":[{"id":"week-window","kind":"anchor-offset","anchor":"week-monday","offset":7,"unit":"calendar","calendar":"us-workdays"},{"id":"followup-window","kind":"anchor-offset","anchor":"week-monday","offset":14,"unit":"calendar","calendar":"us-workdays"}],"baselines":[{"id":"original-due","kind":"immutable-first","of":"due"}],"exceptions":[{"id":"date-exception","kind":"scoped-expiry","target":"due","effect":"date-override","expires":{"anchor":"EA"}}],"options":[{"id":"absorb-slip","kind":"offset-effect","offsets":[{"offset":"week-window","delta":0}]}],"revisions":[{"id":"week-revision","kind":"chain","of":"original-due"}],"predicates":[{"id":"overdue","kind":"compare","op":"after","left":"as-of","right":"due","risk":"red","precedence":1},{"id":"forecast-after-due","kind":"compare","op":"after","left":"forecast","right":"due","risk":"red","precedence":2},{"id":"due-soon-not-started","kind":"compare","op":"within-days","left":"due","right":"as-of","days":7,"risk":"amber","precedence":3},{"id":"stale","kind":"compare","op":"exceeds","left":"days-since-update","right":14,"risk":"amber","precedence":4}],"computations":[{"id":"score","kind":"launch-score","output":"risk","from":["overdue","forecast-after-due","due-soon-not-started","stale"],"inputs":[{"name":"rules","flag":"rules"},{"name":"rows","flag":"rows"},{"name":"as-of","flag":"as-of"},{"name":"last-score","flag":"last-score","optional":true}]},{"id":"window","kind":"window","output":"window","from":["week-monday","us-workdays","week-window"],"inputs":[{"name":"as-of","flag":"as-of"}]},{"id":"followups","kind":"window","output":"window","from":["week-monday","us-workdays","followup-window"],"inputs":[{"name":"as-of","flag":"as-of"}]},{"id":"dues","kind":"launch-dues","from":["EA","GA","plan-approval","us-workdays"]},{"id":"slips","kind":"launch-slips","from":["original-due"]},{"id":"effects","kind":"launch-effects","from":["absorb-slip"]},{"id":"revisions","kind":"launch-revisions","from":["week-revision"]},{"id":"gates-between","kind":"launch-gates","from":["EA","GA"]},{"id":"responses","kind":"launch-responses","from":[]},{"id":"holidays","kind":"launch-holidays","from":["us-workdays"]},{"id":"draft-rules","kind":"launch-draft-rules","from":[]},{"id":"validate-rules","kind":"launch-validate","from":[]},{"id":"set-anchor","kind":"launch-set-anchor","from":["plan-approval"]}],"unsupported":[]};
 
 // Launch calculator: the date math and risk scoring the launch readiness
 // agent used to do in prose. Pure functions over plain data: no file system,
 // no clock, no network. The CLI (cli.mjs) reads the files and passes them in;
-// the Studio tests call these functions directly.
+// the tests call these functions directly.
 //
 // Shipped into the bundle as scripts/launch-calc.mjs (this file plus the CLI,
 // joined at build time), run with plain `node`, so it has no dependencies.
@@ -1977,7 +1977,7 @@ export function main(argv) {
 
 const runGenericCommand = (() => {
 // Date, calendar, offset, predicate, slip, exception, option and revision
-// primitives. The compiler inlines this into scripts/calc.mjs. No dependencies.
+// primitives. Inlined into scripts/calc.mjs. No dependencies.
 // Anything a declaration cannot express is refused, never approximated.
 //
 // The date functions match the launch calculator's calendar, so a declared
@@ -1994,7 +1994,7 @@ const refuse = (msg) => {
 };
 
 function resolveArg(value) {
-  if (typeof studioArg === "function") return studioArg(value);
+  if (typeof injectedArg === "function") return injectedArg(value);
   if (value && typeof value === "object" && !Array.isArray(value) && value !== null && typeof value.default === "string") {
     refuse(`default "${value.default}" is not available`);
   }
@@ -2191,7 +2191,7 @@ function yearsTouched(start, days, unit, weekend) {
   return years;
 }
 
-function studioCalendar(ruleSet, calId, start, days, unit) {
+function ruleCalendar(ruleSet, calId, start, days, unit) {
   const decl = (ruleSet.calendars ?? []).find((c) => c.id === calId);
   if (!decl) refuse(`calendar "${calId ?? ""}" is not declared`);
   let holidays = [...(decl.holidays ?? [])];
@@ -2343,7 +2343,7 @@ function computeRowDue(ruleSet, comp, flags) {
   const days = integerDays(flags.days);
   if (days === null) refuse("--days must be an integer");
   const calId = (ruleSet.calendars ?? [])[0]?.id ?? "std";
-  const cal = studioCalendar(ruleSet, calId, from, days, "calendar");
+  const cal = ruleCalendar(ruleSet, calId, from, days, "calendar");
   return {
     ok: true,
     command: comp.id,
@@ -2371,7 +2371,7 @@ function computeDue(ruleSet, comp, flags, preferRunDate = false) {
   const days = offset ? declaredDays : flagged;
   if (!Number.isInteger(days)) refuse("days is not an integer");
   const unit = offset?.unit ?? "calendar";
-  const cal = studioCalendar(ruleSet, calendarFor(ruleSet, comp, offset), day, days, unit);
+  const cal = ruleCalendar(ruleSet, calendarFor(ruleSet, comp, offset), day, days, unit);
   const override = appliedException(ruleSet, comp, anchor, day);
   return { ok: true, command: comp.id, from: fmt(day), due: fmt(override ?? offsetDate(cal, day, days, unit)), days, unit, anchor: anchorId ?? null, exception: override === null ? null : (ruleSet.exceptions ?? []).find((item) => (comp.from ?? []).includes(item.id))?.id ?? null };
 }
@@ -2471,18 +2471,18 @@ if (isMain) {
     if (!argv.length || argv[0] === "help") {
       if (typeof main === "function") process.exitCode = main(argv.length ? argv : ["help"]);
       else {
-        const unsupported = STUDIO_RULES.unsupported ?? [];
-        const commands = (STUDIO_RULES.computations ?? []).map((item) => item.id);
+        const unsupported = DECLARED_RULES.unsupported ?? [];
+        const commands = (DECLARED_RULES.computations ?? []).map((item) => item.id);
         process.stdout.write(JSON.stringify({ ok: unsupported.length === 0, command: "help", commands, unsupported }, null, 2) + "\n");
         process.exitCode = 0;
       }
     } else {
-      const generic = runGenericCommand(STUDIO_RULES, argv);
+      const generic = runGenericCommand(DECLARED_RULES, argv);
       if (generic) {
         process.stdout.write(JSON.stringify(generic, null, 2) + "\n");
         process.exitCode = generic.ok === false ? 1 : 0;
       } else {
-        const declared = (STUDIO_RULES.computations ?? []).find((item) => item.id === argv[0]);
+        const declared = (DECLARED_RULES.computations ?? []).find((item) => item.id === argv[0]);
         const launchCommand = declared && {
           "launch-score": "score",
           "launch-dues": "dues",

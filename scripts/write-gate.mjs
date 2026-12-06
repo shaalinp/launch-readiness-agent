@@ -63,14 +63,14 @@ export function readJsonFile(rel) {
 }
 
 // v0.1.0 kept the setup answers in setup/state.json. This build keeps them in
-// setup/launches.json and leaves setup/state.json alone (a Studio bundle uses
-// that name for something else). An upgraded folder's answers are carried
+// setup/launches.json and leaves setup/state.json alone (other agents use that
+// name for something else). An upgraded folder's answers are carried
 // across once, before anything reads them, so no question is asked again.
 export const SETUP_ANSWERS_PATH = "setup/launches.json";
 export const V010_SETUP_PATH = "setup/state.json";
 
 /** v0.1.0's shape: version 1 and a launches object of launch entries, and
- *  nothing of the Studio's own (a "resolved" list). */
+ *  no "resolved" list, which the other setup/state.json has. */
 export function isV010Setup(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (value.version !== 1 || "resolved" in value) return false;

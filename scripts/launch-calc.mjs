@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 // Launch calculator: risk scores, due dates, slips, an option's effects, same-week draft
 // revisions, the gates a practice jump crosses, and owner response times, from the
-// launch's rules file, the tracker, and history. Generated from the
-// Studio's lead-magnets/launch-readiness/calc/; do not edit here. Run with no
-// arguments for usage.
+// launch's rules file, the tracker, and history. Run with no arguments for
+// usage.
 // Launch calculator: the date math and risk scoring the launch readiness
 // agent used to do in prose. Pure functions over plain data: no file system,
 // no clock, no network. The CLI (cli.mjs) reads the files and passes them in;
-// the Studio tests call these functions directly.
+// the tests call these functions directly.
 //
 // Shipped into the bundle as scripts/launch-calc.mjs (this file plus the CLI,
 // joined at build time), run with plain `node`, so it has no dependencies.

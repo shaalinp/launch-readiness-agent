@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Records that a session started and on which model, in runs/log.jsonl. It
 // never blocks and prints nothing, because what a SessionStart hook prints is
-// added to the conversation. It does nothing from a plugin install. Generated
-// by Agent Studio. It needs no packages.
+// added to the conversation. It does nothing from a plugin install. It needs no
+// packages.
 import { readFileSync } from "node:fs";
 
 if (process.env.CLAUDE_PLUGIN_ROOT) process.exit(0);

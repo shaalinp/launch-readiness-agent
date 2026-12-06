@@ -214,7 +214,7 @@ if (lower === LOCAL_FILE || lower === LOCAL_FILE_NAME.toLowerCase()) {
 }
 const connector = CONNECTORS.find((c) => c.id === lower || c.name.toLowerCase() === lower || c.aliases.some((a) => a.toLowerCase() === lower));
 if (!connector) {
-  console.error(`No connector "${wanted}" is known here. Run with no arguments to list them. A tool not in the list has to be added in the studio and the bundle exported again.`);
+  console.error(`No connector "${wanted}" is known here. Run with no arguments to list them. A tool not in the list is not supported in this version.`);
   process.exit(1);
 }
 // This bundle was exported for Claude Code on this computer.

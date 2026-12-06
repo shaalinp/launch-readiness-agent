@@ -2,6 +2,13 @@
 
 Each release has a zip, checksums and a build-provenance attestation on its GitHub release page. SECURITY.md says how to check them.
 
+## v0.2.1
+
+- **Shorter skill names:** each skill's folder is now named for what it does, such as `record-week` or `draft-followups`, instead of a long name cut off mid-word. You can ask for a step by that name, as in `/score-week`. Nothing else about the skills changed.
+- **Tidier files:** `BUILD.json` now holds only the version, and comments left by the tool that generates the agent are gone.
+- **Upgrading from v0.2.0:** unzip v0.2.1 into a new folder and copy your files across as in the v0.1.0 steps below (`setup/launches.json` too, if you have it). Don't unzip it over your old folder, or the old skill folders will stay alongside the new ones.
+- **Still true:** it drafts; you send. It's free under the MIT license; you need Claude Code on a paid Claude plan, and Node.js.
+
 ## v0.2.0
 
 - **No made-up defaults:** if there is no playbook, or it has no tasks, a task with no lead time, or no gates, the agent says what is missing and stops. It does the same when a gate packet is due and the playbook doesn't say what must be true to pass that gate. It no longer drafts defaults for you to adjust: the launch lead adds the missing part to the playbook. A tier with no tasks of its own still borrows the nearest tier's, each marked so you can correct it.
